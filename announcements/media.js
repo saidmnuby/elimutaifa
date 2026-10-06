@@ -24,9 +24,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const copy = document.createElement('span');
         copy.className = 'article-video-trigger-copy';
         const title = document.createElement('strong');
-        title.textContent = block.dataset.videoTitle || 'Video ya YouTube';
+        title.textContent = 'Cheza video';
         const hint = document.createElement('small');
-        hint.textContent = 'YouTube itaunganishwa baada ya kubonyeza';
+        hint.textContent = 'Tazama hapa kwenye ukurasa';
         copy.append(title, hint);
         const overlay = document.createElement('span');
         overlay.className = 'article-video-trigger-overlay';
@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function activateVideo(block) {
+        if (activeBlock === block) return;
+        const previousTop = block.getBoundingClientRect().top;
+        const details = block.closest('.public-card')?.querySelector('.announcement-details');
+        if (details) details.open = true;
         if (activeBlock && activeBlock !== block) resetVideo(activeBlock);
 
         const iframe = document.createElement('iframe');
@@ -55,13 +59,36 @@ document.addEventListener('DOMContentLoaded', function () {
         const stopButton = document.createElement('button');
         stopButton.type = 'button';
         stopButton.className = 'article-video-stop';
-        stopButton.textContent = 'Funga video';
-        stopButton.addEventListener('click', function () { resetVideo(block); });
+        stopButton.textContent = 'Close';
+        stopButton.addEventListener('click', function () {
+            const card = block.closest('.public-card');
+            if (card && details) card.dispatchEvent(new Event('et-announcement-close'));
+            else resetVideo(block);
+        });
         player.append(iframe, stopButton);
         block.replaceChildren(player);
         activeBlock = block;
-        iframe.focus();
+        // Focus must not scroll the enlarged player away from the clicked position.
+        iframe.focus({ preventScroll: true });
+        const headerBottom = document.querySelector('.public-header')?.getBoundingClientRect().bottom || 0;
+        const targetTop = Math.max(headerBottom + 12, previousTop);
+        const keepPosition = function () {
+            const difference = block.getBoundingClientRect().top - targetTop;
+            if (Math.abs(difference) > 1) window.scrollBy({ top: difference, left: 0, behavior: 'instant' });
+        };
+        keepPosition();
+        requestAnimationFrame(keepPosition);
     }
 
-    videoBlocks.forEach(resetVideo);
+    videoBlocks.forEach(function (block) {
+        resetVideo(block);
+        const card = block.closest('.public-card');
+        if (!card) return;
+        card.addEventListener('et-announcement-play', function () { activateVideo(block); });
+        card.addEventListener('et-announcement-stop', function () { if (activeBlock === block) resetVideo(block); });
+        const details = card.querySelector('.announcement-details');
+        if (details) details.addEventListener('toggle', function () {
+            if (!details.open && activeBlock === block) resetVideo(block);
+        });
+    });
 });

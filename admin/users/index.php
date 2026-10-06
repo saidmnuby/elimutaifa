@@ -67,7 +67,7 @@ et_admin_header('Admins', $user, 'users', '../');
 ?>
 <div class="admin-page-heading">
     <div>
-        <p>The owner can add admins, change roles, disable accounts or remove access.</p>
+        <p>The owner can add admins, change roles, disable accounts or remove access. The main owner controls system email access for owners only. Allowed owners receive enabled alerts and reports after verifying their email.</p>
     </div>
 </div>
 <?php if (isset($errors['form'])): ?>
@@ -134,6 +134,7 @@ et_admin_header('Admins', $user, 'users', '../');
                 <tr>
                     <th>Admin</th>
                     <th>Role/status</th>
+                    <th>System emails</th>
                     <th>Last login</th>
                     <th>Actions</th>
                 </tr>
@@ -154,6 +155,21 @@ et_admin_header('Admins', $user, 'users', '../');
                             <small><?= et_e(ucfirst($admin['role'])) ?></small>
                         </td>
                         
+                        <td>
+                            <?php $emailAccess=et_email_system_access($database,(int)$admin['id']); ?>
+                            <?php if ($admin['role']==='owner' && et_email_main_owner($database,(int)$user['id'])): ?>
+                            <form action="email-access.php" method="post" class="table-actions">
+                                <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$admin['id'] ?>">
+                                <select name="email_access" aria-label="System emails for <?= et_e($admin['username']) ?>">
+                                    <option value="1"<?= $emailAccess?' selected':'' ?>>Allowed</option>
+                                    <option value="0"<?= !$emailAccess?' selected':'' ?>>Blocked</option>
+                                </select>
+                                <button class="admin-button small" type="submit">Save</button>
+                            </form>
+                            <?php elseif ($admin['role']==='owner'): ?><small><?= $emailAccess?'Allowed':'Blocked' ?></small><?php else: ?><small>Owners only</small><?php endif; ?>
+                            <?php if ($admin['role']==='owner'): ?><small><?= et_email_verified_address($database,(int)$admin['id'])!==''?'Email verified':'Email not verified' ?></small><?php endif; ?>
+                        </td>
                         <td>
                             <?= $admin['last_login_at'] ? et_e(et_admin_datetime($admin['last_login_at'])) : 'Never' ?>
                         </td>

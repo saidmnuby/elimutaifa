@@ -235,3 +235,18 @@
         padding: 22px;
     }
 }
+
+.contribution-thanks[hidden] { display:none; }
+.contribution-thanks { padding:30px 24px; text-align:center; outline:none; }
+.thanks-mark { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 18px; border-radius:50%; background:#e7f8ee; color:#058249; font-size:24px; }
+.contribution-thanks h2 { color:#031b4e; margin:0 0 12px; font-size:24px; }
+.contribution-thanks h3 { margin:24px 0 8px; color:#031b4e; }
+.contribution-thanks p { line-height:1.7; color:#526274; margin:0 0 12px; }
+.thanks-socials { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:20px 0 24px; }
+.thanks-socials a { display:flex; align-items:center; gap:9px; min-height:44px; padding:10px 14px; border:1px solid #dbe7e1; border-radius:10px; color:#031b4e; background:#f5faf7; text-decoration:none; font-weight:600; font-size:13px; }
+.thanks-socials i { font-size:20px; color:#058249; }
+.thanks-socials a:hover { background:#e7f8ee; }
+.thanks-socials a:focus-visible,.contribution-thanks button:focus-visible { outline:3px solid #058249; outline-offset:3px; }
+.contribution-thanks button { min-height:44px; border:0; cursor:pointer; border-radius:9px; padding:12px 20px; }
+
+.contribution-form[hidden] { display:none; }

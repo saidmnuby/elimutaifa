@@ -10,8 +10,8 @@ function et_notification_preferences(PDO $db): array {
 function et_notification_queue(PDO $db,string $identity,string $title,string $body): int {
     if (et_email_setting($db,'admin_email_enabled') !== '1') return 0;
     $count=0; $seen=[];
-    foreach ($db->query("SELECT id FROM admin_users WHERE role='owner' AND is_active=1 AND deleted_at IS NULL")->fetchAll() as $owner) {
-        $email=et_email_address(et_email_setting($db,'admin_email_address_'.$owner['id']) ?? '');
+    foreach ($db->query("SELECT id FROM admin_users WHERE is_active=1 AND deleted_at IS NULL")->fetchAll() as $owner) {
+        $email=et_email_system_address($db,(int)$owner['id']);
         if (!$email || isset($seen[strtolower($email)])) continue;
         $seen[strtolower($email)]=true;
         $key='admin_email_outbox_'.substr(hash('sha256',$identity.'|'.strtolower($email)),0,32);

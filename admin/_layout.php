@@ -31,7 +31,9 @@ function et_admin_header(string $title, array $user, string $active = 'dashboard
         'account' => ['Account', $base . 'account.php'],
     ];
     if (($user['role'] ?? '') === 'owner') {
-        $navItems['notifications'] = ['Notifications', $base . 'notifications.php'];
+        if (et_email_system_access(et_db(),(int)$user['id'])) {
+            $navItems['notifications'] = ['Notifications', $base . 'notifications.php'];
+        }
         $navItems['users'] = ['Admins', $base . 'users/'];
     }
     ?>

@@ -59,3 +59,13 @@
     .home-page .home-footer > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
     .home-page .home-footer a { margin: 0; padding: 6px 0; }
 }
+
+.home-page .announcement-copy .announcement-date{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:#65738b}
+
+.home-page .announcement-bar{padding:8px 10px;gap:10px;margin-bottom:10px}
+.home-page .announcement-media-preview{display:block;position:relative;width:128px;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#e2e8f0}
+.home-page .announcement-media-preview .announcement-thumbnail{display:block;width:100%;height:100%;border-radius:0;object-fit:cover}
+.home-page .announcement-preview-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#031b4ecc;color:#fff;font-size:13px}
+@media(max-width:700px){.home-page .announcement-media-preview{width:104px}.home-page .announcement-bar{padding:8px;gap:8px}.home-page .announcement-copy h3{font-size:13px}.home-page .announcement-copy p{font-size:11px;line-height:1.45}}
+
+.home-page .home-contact-card>a,.home-page .home-contact-card>a *{cursor:pointer!important}

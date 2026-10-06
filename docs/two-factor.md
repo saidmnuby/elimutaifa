@@ -22,6 +22,10 @@ Login normally. The owner is redirected to the 2FA setup screen. Enter the curre
 
 Ten recovery codes are displayed once after activation. Store them safely outside the phone; every code is single-use. Refreshing or leaving the screen discards their display. Generate replacement codes using the password plus a valid TOTP/recovery code; this invalidates all old recovery codes. Owners cannot disable 2FA through the web interface.
 
+After activation or replacement, accounts with a saved and OTP-verified notification email can also choose **Send recovery codes to my email**. The user must check the inbox-risk acknowledgement and enter the current password. This is optional and sends directly only to that account's saved address, not other owners. The encrypted session copy expires after ten minutes and is bound to the account, authenticator secret and original address. Changed or used code sets are rejected. Codes are not stored in the notification outbox or audit details. The send copy is cleared after an attempt; provider errors may be ambiguous, so check the inbox before creating a new set. Provider acceptance is not proof of inbox delivery. A saved email does not create password recovery or automatic delivery of future codes.
+
+If email is not configured or system sending is paused, download/store the codes privately instead. Protect the receiving inbox; it contains the second-factor recovery secret. Run `php tests/recovery_email.php` for isolated recipient, expiry, identity and code-set tests without sending live email.
+
 Subsequent logins require password then TOTP or recovery code. Password-only sessions do not gain access to MFA-enabled accounts. A pending challenge expires after five minutes. Five failed MFA/setup attempts block further account MFA attempts for fifteen minutes. Audit logs do not contain submitted codes, QR data or secrets.
 
 ## Lost phone

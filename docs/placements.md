@@ -5,15 +5,15 @@
 Open **Sponsors view** from the admin sidebar. Owner and authenticated admins can create/edit a placement; account/security audit events remain owner-only. Placement activity is an operational audit event.
 
 1. Choose system announcement or sponsor. Sponsor name is mandatory for sponsored items.
-2. Choose banner or card, then top, bottom or pop-up. Top/bottom stay in page flow; pop-ups are dismissible and never autoplay video.
-3. For pop-ups choose a corner popup or a centered interstitial. Frequency can be every page load, once per session, or at most three times in that browser. Interstitial skip delay is configurable from 0 to 30 seconds.
+2. Choose banner or card, then above or below content. Both positions stay in page flow.
+3. Direct placements support above-content and below-content banners or cards only. Popup and interstitial placements are no longer served. Edit an older popup placement and choose a supported position before using it again.
 4. Supply a short title/description and optional HTTPS image or validated JPG/PNG/WebP upload (max 5 MB).
 5. Choose an external HTTPS destination or an existing internal article.
 6. Select individual pages, groups or all integrated public pages. Groups cover search levels, results, school lists, information pages and errors.
 7. Choose priority 0–100, optional start/end in EAT and Draft/Published/Archived. Published items obey their time window automatically. Blank start means immediately; blank end means no expiry. Archive removes a placement without deleting history.
 8. Save and use Preview. Preview shows saved presentation, not actual page targeting or active schedule; check the real selected pages after publishing. Internal destinations display only while their article is publicly published and unexpired.
 
-Twenty items per admin list page. The MVP displays at most one placement above, two below and one pop-up on a public page's main content, highest priority first, newest ID breaking ties. All means integrated public pages only, not admin/API/storage. Narrow targeting is additive, not an override of All. An empty or unavailable feed produces no visible placeholder and never prevents result search.
+Twenty items per admin list page. The MVP displays at most one placement above and two below on a public page's main content, highest priority first, newest ID breaking ties. All means integrated public pages only, not admin/API/storage. Narrow targeting is additive, not an override of All. An empty or unavailable feed produces no visible placeholder and never prevents result search.
 
 ## Integration
 
@@ -28,3 +28,12 @@ No arbitrary sponsor HTML/JavaScript, third-party ad-network tags, autoplay vide
 ## Verification
 
 Run `php tests/placements.php`, `php tests/audit_visibility.php`, `php tests/run.php` and syntax checks. Verify each public page has matching top/bottom page IDs and correct relative script paths. Before acceptance test desktop/mobile layouts, admin create/edit/archive, upload failures, sponsor labels, internal/external destinations, publication boundaries and ads-free operation when the API fails.
+
+## Announcement side ads
+Direct placements and network display units support Left side and Right side. Select Announcements as the only display page. Each side displays at most one ad by priority. Desktop screens at least 1300px wide show 160px side columns; smaller screens place these ads before and after the main content. Empty positions stay hidden. Auto ads / Vignette remain managed separately.
+
+## School square ad
+Square position supports school pages only. The ACSEE, CSEE, FTNA, PSLE and SFNA school templates show one square placement below the intro card on desktop (801px and wider), and after the footer at the bottom on smaller screens. The same DOM element moves on viewport changes, so the ad is not duplicated. Use a square-compatible provider unit; the provider controls the creative size. No ad is published automatically.
+
+## Network ad editor
+Network Ads lists units and monitoring. Use the Add network ad unit button at the top to open the separate setup page. Edit / pause opens the same page for an existing unit. Save returns to Network Ads; Cancel returns without saving. Only the main owner can configure network units.

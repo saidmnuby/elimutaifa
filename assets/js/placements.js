@@ -2,9 +2,11 @@
     'use strict';
     const source = document.currentScript;
     const base = new URL('../../', source.src);
+    const renderedSlots = new WeakMap();
+    let googleLoader=null, autoStarted=false;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = new URL('assets/css/placements.css?v=20261004.1', base).href;
+    stylesheet.href = new URL('assets/css/placements.css?v=20261006.1', base).href;
     document.head.appendChild(stylesheet);
 
     function safeUrl(value, image) {
@@ -18,7 +20,8 @@
                 if (['adsense','adsterra'].includes(item.provider)) {
                     const article=document.createElement('article');
                     article.className='et-network-placement'; article.dataset.networkId=item.network_id;
-                    const label=document.createElement('small'); label.textContent='Tangazo'; article.append(label);
+                    if(item.provider==='adsterra') article.classList.add('et-adsterra-placement');
+                    const label=document.createElement('small'); label.textContent='Ad'; article.append(label);
                     const area=document.createElement('div'); area.className='et-network-area'; article.append(area);
                     return article;
                 }
@@ -52,8 +55,19 @@
                 return article;
     }
     function render(items, slots) {
-        slots.filter(function (slot) { return ['top', 'bottom'].includes(slot.dataset.etPlacementSlot); }).forEach(function (slot) {
-            const matches = items.filter(function (item) { return item.slot === slot.dataset.etPlacementSlot; }).slice(0, slot.dataset.etPlacementSlot === 'top' ? 1 : 2);
+        slots.filter(function (slot) { return ['top', 'bottom', 'left', 'right', 'square', 'sidebar_square'].includes(slot.dataset.etPlacementSlot); }).forEach(function (slot) {
+            const candidates = items.filter(function (item) { return item.slot === slot.dataset.etPlacementSlot; });
+            if(!candidates.length) return;
+            // Measure the actual slot after its responsive layout is active.
+            slot.hidden=false; slot.classList.add('et-placement-slot');
+            const available=slot.clientWidth || window.innerWidth || Infinity;
+            const matches = candidates.filter(function(item){
+                if(item.provider!=='adsterra' || !item.ad_format || item.ad_format==='native') return true;
+                return Number(item.ad_format.split('x')[0])<=available;
+            }).slice(0, slot.dataset.etPlacementSlot === 'bottom' ? 2 : 1);
+            const signature=JSON.stringify(matches);
+            if(renderedSlots.get(slot)===signature) {slot.hidden=!matches.length;return;}
+            renderedSlots.set(slot,signature);
             const fragment = document.createDocumentFragment();
             matches.forEach(function (item) {
                 const article = createPlacement(item);
@@ -61,69 +75,55 @@
             });
             if (fragment.childNodes.length) {
                 slot.replaceChildren(fragment); slot.classList.add('et-placement-slot'); slot.hidden = false;
-                slot.setAttribute('aria-label', 'Matangazo');
+                if (slot.dataset.etPlacementSlot === 'sidebar_square') slot.classList.add('et-sidebar-square');
+                slot.setAttribute('aria-label', 'Advertisements');
+            } else {
+                slot.replaceChildren(fragment);
+                slot.hidden=true;
             }
         });
-        const popupItem = items.find(function (item) { return item.slot === 'popup'; });
-        if (!popupItem) return;
-        const article = createPlacement(popupItem);
-        if (!article) return;
-        const storageKey = 'elimutaifa-placement-popup-' + popupItem.id;
-        const mode = ['always', 'three'].includes(popupItem.display_mode) ? popupItem.display_mode : 'session';
-        let views = 0;
-        try {
-            if (mode === 'session' && window.sessionStorage.getItem(storageKey) === 'seen') return;
-            if (mode === 'three') { views = Number(window.localStorage.getItem(storageKey) || 0); if (views >= 3) return; }
-        } catch (_) { /* Storage is optional. */ }
-        const popup = document.createElement('aside');
-        const interstitial = popupItem.popup_style === 'interstitial';
-        popup.className = 'et-placement-popup' + (interstitial ? ' et-placement-popup--interstitial' : '');
-        popup.setAttribute('role', 'dialog');
-        popup.setAttribute('aria-label', popupItem.kind === 'sponsor' ? 'Sponsors' : 'Tangazo la ElimuTaifa');
-        const close = document.createElement('button');
-        close.type = 'button'; close.className = 'et-placement-popup-close'; close.textContent = '×';
-        const delay = interstitial ? Math.max(0, Math.min(30, Number(popupItem.skip_delay) || 0)) : 0;
-        close.textContent = interstitial ? (delay ? 'Ondoa baada ya ' + delay + 's' : 'ondoa tangazo') : '×';
-        close.setAttribute('aria-label', interstitial ? 'Ondoa tangazo' : 'Funga tangazo');
-        close.disabled = delay > 0;
-        close.addEventListener('click', function () {
-            popup.remove();
-            document.documentElement.classList.remove('et-placement-modal-open');
-        });
-        if (interstitial) {
-            const panel = document.createElement('div');
-            panel.className = 'et-placement-modal-panel';
-            const controls = document.createElement('div');
-            controls.className = 'et-placement-modal-controls';
-            const caption = document.createElement('span');
-            caption.textContent = 'Tangazo';
-            controls.append(caption, close);
-            panel.append(controls, article);
-            popup.appendChild(panel);
-        } else {
-            popup.append(close, article);
-        }
-        document.documentElement.dataset.etPlacementPopup = '1';
-        window.setTimeout(function () {
-            try {
-                if (mode === 'session') window.sessionStorage.setItem(storageKey, 'seen');
-                if (mode === 'three') window.localStorage.setItem(storageKey, String(views + 1));
-            } catch (_) { /* Storage is optional. */ }
-            document.body.appendChild(popup);
-            if (interstitial) document.documentElement.classList.add('et-placement-modal-open');
-            if (delay) {
-                let remaining = delay;
-                const timer = window.setInterval(function () {
-                    remaining -= 1;
-                    close.textContent = remaining > 0 ? 'Ondoa baada ya ' + remaining + 's' : 'Ondoa tangazo';
-                    if (remaining <= 0) { window.clearInterval(timer); close.disabled = false; }
-                }, 1000);
-            }
-        }, 700);
     }
     async function init() {
         const slots = Array.from(document.querySelectorAll('[data-et-placement-slot]'));
         if (!slots.length) return;
+        const squareHost = slots.find(slot => slot.dataset.etPlacementSlot === 'square');
+        if (squareHost && !slots.some(slot => slot.dataset.etPlacementSlot === 'sidebar_square')) {
+            const sidebar = document.createElement('div');
+            sidebar.dataset.etPlacementSlot = 'sidebar_square';
+            sidebar.dataset.etPlacementPage = squareHost.dataset.etPlacementPage;
+            sidebar.className = 'et-sidebar-square'; sidebar.hidden = true;
+            squareHost.after(sidebar); slots.push(sidebar);
+            const intro = document.querySelector('.intro-card');
+            if (intro) {
+                const anchor = document.createComment('Sidebar square mobile position');
+                const footer = document.querySelector('.main-wrapper > .footer') || document.querySelector('footer');
+                if (footer) footer.before(anchor); else sidebar.before(anchor);
+                const viewport = window.matchMedia('(min-width: 801px)');
+                const moveSidebar = function () {
+                    const navigation = document.querySelector('.sidebar');
+                    if (viewport.matches && navigation) navigation.appendChild(sidebar);
+                    else if (viewport.matches) intro.parentElement.appendChild(sidebar);
+                    else anchor.after(sidebar);
+                };
+                moveSidebar(); viewport.addEventListener('change', moveSidebar);
+            }
+        }
+        const square = slots.find(function(slot){return slot.dataset.etPlacementSlot === 'square';});
+        if (square) {
+            const anchor = document.createComment('School square mobile position');
+            const footer = document.querySelector('.main-wrapper > .footer') || document.querySelector('footer');
+            if (footer) footer.before(anchor);
+            else square.before(anchor);
+            const intro = document.querySelector('.intro-card');
+            const viewport = window.matchMedia('(min-width: 801px)');
+            const moveSquare = function () {
+                if (viewport.matches && intro) intro.after(square);
+                else anchor.after(square);
+            };
+            moveSquare();
+            viewport.addEventListener('change', moveSquare);
+        }
+
         try {
             const preview = document.getElementById('etPlacementPreview');
             let payload;
@@ -142,6 +142,16 @@
             if (Array.isArray(payload.items)) {
                 render(payload.items, slots);
                 if (!preview) startNetworks(payload.items, slots[0].dataset.etPlacementPage);
+                if(window.addEventListener) {
+                    let resizeTimer;
+                    window.addEventListener('resize',function(){
+                        clearTimeout(resizeTimer);
+                        resizeTimer=setTimeout(function(){
+                            render(payload.items,slots);
+                            if(!preview) startNetworks(payload.items,slots[0].dataset.etPlacementPage);
+                        },150);
+                    });
+                }
             }
         } catch (_) { /* Optional placements never block forms or results. */ }
     }
@@ -150,7 +160,6 @@
             if(navigator.doNotTrack==='1') return;
             fetch(new URL('api/ad-events.php',base),{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({id:item.network_id,page:page,event:event,expires:item.expires,token:item.token})}).catch(function(){});
         }
-        let googleLoader=null;
         function google(client) {
             if(googleLoader) return googleLoader;
             googleLoader=new Promise(function(resolve,reject){
@@ -160,12 +169,22 @@
             });
             return googleLoader;
         }
+        const auto = items.find(function(item){return item.provider==='adsense_auto';});
+        if(auto && !autoStarted && !['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) {
+            autoStarted=true;
+            signal(auto,'mounted');
+            google(auto.publisher).then(function(){signal(auto,'loaded');},function(){signal(auto,'failed');});
+        }
         document.querySelectorAll('.et-network-placement').forEach(function(article){
             const item=items.find(function(entry){return entry.network_id===article.dataset.networkId;});
             if(!item) return;
+            if(article.dataset.networkStarted==='1') return;
+            article.dataset.networkStarted='1';
             signal(item,'mounted');
             // Local development never requests live ads or creates artificial impressions.
-            if(['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) return;
+            if(['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) {
+                return;
+            }
             const area=article.querySelector('.et-network-area'); let started=false;
             function load() {
                 if(started) return; started=true;
@@ -176,6 +195,30 @@
                         try { (window.adsbygoogle=window.adsbygoogle || []).push({}); signal(item,'loaded'); }
                         catch(_) { signal(item,'failed'); }
                     },function(){signal(item,'failed');});
+                } else if(item.provider==='adsterra') {
+                    const native=!item.ad_format || item.ad_format==='native';
+                    const size=native?null:item.ad_format.match(/^(728x90|320x50|300x250|160x300|160x600|468x60)$/);
+                    if(!native && !size) {signal(item,'failed');return;}
+                    const dimensions=native?[0,100]:size[1].split('x').map(Number);
+                    const frame=document.createElement('iframe');
+                    frame.title='Advertisement'; frame.width=native?'100%':dimensions[0]; frame.height=dimensions[1];
+                    frame.style.cssText='display:block;border:0;margin:0 auto;max-width:100%';
+                    // Adsterra reads document.cookie; opaque sandbox origins reject it.
+                    frame.setAttribute('sandbox','allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
+                    const url=new URL('ad-frames/banner/',base);
+                    url.searchParams.set('id',item.network_id);url.searchParams.set('page',page);
+                    frame.src=url.href; area.style.minHeight=dimensions[1]+'px';
+                    frame.onload=function(){
+                        signal(item,'loaded');
+                        if(native) {
+                            try {
+                                const body=frame.contentDocument.body;
+                                const fit=function(){frame.height=Math.max(100,Math.min(4000,Math.ceil(body.getBoundingClientRect().height)));};
+                                fit();
+                                if('ResizeObserver' in window) new ResizeObserver(fit).observe(body);
+                            } catch(_) {signal(item,'failed');}
+                        }
+                    };frame.onerror=function(){signal(item,'failed');};area.append(frame);
                 } else {
                     const container=document.createElement('div'); container.id='container-'+item.unit_code; area.append(container);
                     const script=document.createElement('script'); script.async=true; script.dataset.cfasync='false'; script.src=item.script_url;

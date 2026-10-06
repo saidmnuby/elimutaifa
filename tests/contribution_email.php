@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__).'/includes/contribution_email.php';
+require_once dirname(__DIR__).'/includes/email_template.php';
+function thanks_check(bool $ok,string $message): void { if (!$ok) throw new RuntimeException($message); }
+$db=et_open_database(':memory:');
+$db->prepare("INSERT INTO submissions(topic,sender_role,contact,message,status,admin_note,ip_hash,created_at,updated_at) VALUES('contribution','Parent','visitor@example.com','PRIVATE SUBMITTED MESSAGE','new','','',?,?)")->execute([et_utc_now(),et_utc_now()]);
+$id=(int)$db->lastInsertId();
+thanks_check(!et_contribution_thank_you($db,$id,'visitor@example.com',static fn()=>true),'Disabled sender queued email');
+et_email_save($db,'admin_email_enabled','1');
+thanks_check(!et_contribution_thank_you($db,$id,'0715874294',static fn()=>true),'Phone queued email');
+thanks_check(et_contribution_thank_you($db,$id,'visitor@example.com',static fn()=>true),'Email not queued');
+thanks_check(!et_contribution_thank_you($db,$id,'visitor@example.com',static fn()=>true),'Repeated thank-you queued');
+$item=json_decode($db->query("SELECT setting_value FROM app_settings WHERE setting_key LIKE 'admin_email_outbox_%'")->fetchColumn(),true);
+thanks_check(!str_contains($item['body'],'PRIVATE SUBMITTED MESSAGE'),'Private contribution disclosed');
+thanks_check(str_starts_with($item['body'],'Dear Parent,'),'Greeting did not use sender role');
+thanks_check(et_contribution_greeting('mwanafunzi')==='Dear Student,','Student greeting not translated');
+thanks_check(et_contribution_greeting('')==='Dear,','Empty role greeting incorrect');
+thanks_check(et_contribution_greeting('teacher')==='Dear Teacher,','Choice greeting incorrect');
+$html=et_email_html($item);
+thanks_check(str_contains($html,'WhatsApp Channel') && str_contains($html,'COMMUNITY DESK'),'Email social card missing');
+thanks_check(!et_contribution_email_recipient($db,array_replace($item,['to'=>'other@example.com'])),'Recipient spoof accepted');
+$sent=[];
+$mailKey=$db->query("SELECT setting_key FROM app_settings WHERE setting_key LIKE 'admin_email_outbox_%'")->fetchColumn();
+$counts=et_email_process($db,static function($mail)use(&$sent){$sent[]=$mail;},['admin_email_outbox_unrelated']);
+thanks_check($counts['sent']===0 && $sent===[],'Targeted processing drained unrelated mail');
+$counts=et_email_process($db,static function($mail)use(&$sent){$sent[]=$mail;},[$mailKey]);
+thanks_check($counts['sent']===1 && $sent[0]['to']==='visitor@example.com','Public acknowledgement blocked by owner access');
+$counts=et_email_process($db,static function($mail)use(&$sent){$sent[]=$mail;},[$mailKey]);
+thanks_check($counts['sent']===0 && count($sent)===1,'Delivered acknowledgement sent twice');
+echo "PASS: acknowledgement, email validation, deduplication, recipient binding and social card. No live email sent.\n";

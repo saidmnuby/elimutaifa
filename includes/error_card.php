@@ -30,7 +30,7 @@ $showNectaLink = is_string($officialUrl)
         <p class="alert-message"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
         <?php if ($showNectaLink): ?>
             <a class="official-results-link" href="<?php echo htmlspecialchars($officialUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer">
-                Tembelea tovuti rasmi ya NECTA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                Tembelea vyanzo rasmi vya NECTA <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
         <?php endif; ?>
         <a class="commit-button" href="../"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Rudi kwenye utafutaji wa <?php echo htmlspecialchars($examLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></a>

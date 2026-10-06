@@ -254,7 +254,7 @@ html.school-results-page {
     min-width: 0;
 }
 
-.education-page .header-title h1,
+.education-page .header-title :is(h1,.header-brand),
 .education-page .header-title .site-name {
     display: block;
     margin: 0;

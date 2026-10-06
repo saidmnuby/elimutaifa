@@ -22,23 +22,131 @@
 .level-schools .et-placement-copy small{font-size:10px;margin-bottom:3px}
 .level-schools .et-placement-copy p{display:none}
 .level-schools .et-placement-copy span{font-size:11px;margin-top:3px}
-.et-placement-popup{position:fixed;right:18px;bottom:18px;z-index:1200;width:min(420px,calc(100% - 28px));box-sizing:border-box;background:#fff;border:1px solid #cdd9ea;border-radius:14px;box-shadow:0 18px 48px #031b4e42;padding:38px 10px 10px;animation:et-placement-popup-in .22s ease-out;color:#172b4d}
-.et-placement-popup .et-placement{border:0;box-shadow:none}
-.et-placement-popup .et-placement-link{flex-direction:column;align-items:stretch;gap:0}
-.et-placement-popup .et-placement-link img{width:100%;max-width:none;max-height:180px}
-.et-placement-popup-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#eaf0f8;color:#031b4e;font-size:22px;line-height:1;cursor:pointer}
-.et-placement-popup-close:focus-visible{outline:3px solid #1976d2}
-.et-placement-popup--interstitial{inset:0;width:auto;border:0;border-radius:0;background:#031b4eb8;padding:clamp(52px,8vh,90px) 16px;display:grid;place-items:center;overflow-y:auto}
-.et-placement-popup--interstitial .et-placement{width:min(620px,100%);max-height:none;box-shadow:0 24px 70px #0008}
-.et-placement-popup--interstitial .et-placement-link img{max-height:320px}
-.et-placement-modal-panel{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 70px #0008}
-.et-placement-modal-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;padding:10px 12px;border-bottom:1px solid #dbe3ef;background:#fff;color:#172b4d;font-size:13px}
-.et-placement-popup--interstitial{padding:16px}
-.et-placement-popup--interstitial .et-placement-modal-panel .et-placement{width:100%;min-height:0;flex:0 1 auto;overflow-y:auto;box-shadow:none;border-radius:0}
-.et-placement-popup--interstitial .et-placement-link{height:auto}
-.et-placement-popup--interstitial .et-placement-popup-close{position:static;flex-shrink:0;width:auto;min-width:132px;min-height:44px;height:auto;padding:10px 14px;border-radius:8px;background:#031b4e;color:#fff;font-size:14px;font-weight:800;line-height:1.4}
-.et-placement-popup-close:disabled{cursor:not-allowed;opacity:.72}
-.et-placement-modal-open{overflow:hidden}
-@keyframes et-placement-popup-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.et-placement-slot{width:calc(100% - 20px);margin:12px auto}.et-placement--banner .et-placement-link{flex-direction:column;align-items:stretch;gap:0}.et-placement-link img{width:100%;max-width:none;max-height:160px}.et-placement-copy{padding:12px}.et-placement-copy strong{font-size:16px}}
 .et-network-placement{padding:12px 0;margin:12px 0;overflow:hidden;min-width:0}.et-network-placement>small{display:block;margin-bottom:8px;text-align:center;font-size:11px;color:#68798d}.et-network-area{min-height:100px;max-width:100%;overflow:hidden}
+/* Adsterra owns its frame dimensions; do not alter direct cards or AdSense. */
+.et-adsterra-placement{box-sizing:border-box;width:100%;max-width:100%;flex:1 1 100%;margin:0}
+.et-adsterra-placement .et-network-area{width:100%;overflow:hidden}
+.et-adsterra-placement iframe{display:block;border:0;margin:0 auto}
+/* Only Adsterra-enabled school slots need the full creative height. */
+.level-schools .et-placement-slot:has(>.et-adsterra-placement){max-height:none;overflow:visible;flex-wrap:wrap}
+html.school-results-page:has(.et-placement-slot:not([hidden])>.et-adsterra-placement){height:auto;overflow-y:auto}
+.education-page.level-schools:has(.et-placement-slot:not([hidden])>.et-adsterra-placement),
+.education-page.level-schools:has(.et-placement-slot:not([hidden])>.et-adsterra-placement) .main-wrapper{height:auto;min-height:100dvh;overflow:visible}
+.education-page.level-schools:has(.et-placement-slot:not([hidden])>.et-adsterra-placement) .content-container{flex:0 0 auto;height:auto;overflow:visible}
+.education-page.level-schools:has(.et-placement-slot:not([hidden])>.et-adsterra-placement) .right-column-results>.card{max-height:65dvh;overflow-y:auto}
+
+.et-school-square.et-placement-slot{width:100%;max-width:320px;max-height:none!important;overflow:visible!important;margin:16px auto;display:block;flex-shrink:0}
+.et-school-square .et-placement{width:100%;min-height:220px;aspect-ratio:auto;display:flex}
+.et-school-square .et-placement-link{flex-direction:column!important;align-items:stretch!important;gap:0!important}
+.et-school-square .et-placement-link img{width:100%!important;height:auto!important;max-height:190px!important;object-fit:contain}
+.et-school-square .et-placement-copy{padding:12px}
+.et-school-square .et-placement-copy p{display:block}
+.et-school-square .et-network-area{min-height:250px;width:100%}
+@media(max-width:800px){.et-school-square.et-placement-slot{width:calc(100% - 32px);margin:20px auto}}
+
+.fo-context-column{min-width:0;display:flex;flex-direction:column;gap:0}
+.fo-context-column:has(.et-school-square:not([hidden]))>.fo-context{position:static!important;width:100%!important}
+
+.secondary-school-context-column:has(.et-school-square:not([hidden]))>.secondary-school-context{position:static!important}
+
+.et-result-context-column{min-width:0;display:flex;flex-direction:column}
+.et-result-context-column:has(.et-school-square:not([hidden]))>.intro-card{position:static!important;width:100%!important}
+
+/* School shells must not clip an enabled square below the intro or footer. */
+html.school-results-page:has(.et-school-square:not([hidden])){height:auto;overflow-y:auto}
+.education-page.level-schools:has(.et-school-square:not([hidden])){height:auto;min-height:100dvh;overflow:visible}
+.education-page.level-schools:has(.et-school-square:not([hidden])) .main-wrapper{height:auto;min-height:100dvh;overflow:visible}
+.education-page.level-schools:has(.et-school-square:not([hidden])) .content-container{flex:0 0 auto;height:auto;overflow:visible}
+.education-page.level-schools:has(.et-school-square:not([hidden])) .right-column-results>.card{max-height:65dvh;overflow-y:auto}
+
+.et-school-square .et-network-placement>small{display:block!important;color:#536579!important;font-size:12px!important;text-align:center;padding:4px 0;margin:0 0 8px}
+
+/* Reserve enough room for a configured square, with only the Ad label. */
+.et-school-square.et-placement-slot{width:100%;max-width:none;min-height:248px;border:0;background:transparent;box-shadow:none}
+.et-school-square .et-network-placement{width:100%;padding:0;margin:0;border:0;background:transparent;box-shadow:none}
+.et-school-square .et-network-area{width:100%;min-height:220px;overflow:visible}
+.et-school-square .et-network-placement>small{margin-bottom:8px}
+@media(max-width:800px){.et-school-square.et-placement-slot{width:calc(100% - 32px);max-width:none}}
+
+/* Slightly shorter rectangle while allowing all sponsor text to remain readable. */
+.et-school-square.et-placement-slot{min-height:238px}
+.et-school-square .et-network-area{min-height:210px}
+.et-school-square .et-placement{min-height:210px}
+.et-school-square .et-placement-link img{max-height:160px!important}
+.et-school-square .et-placement-copy{padding:10px 12px}
+.et-school-square .et-placement-copy p{margin:6px 0;line-height:1.5}
+
+/* Reduce placement spacing while preserving image dimensions and all content. */
+.et-school-square.et-placement-slot{margin-top:10px;margin-bottom:10px;min-height:0}
+.et-school-square .et-placement-copy{padding:8px 12px}
+.et-school-square .et-placement-copy small{margin-bottom:4px}
+.et-school-square .et-placement-copy p{margin:5px 0;line-height:1.45}
+.et-school-square .et-placement-copy span{margin-top:5px}
+@media(max-width:800px){.et-school-square.et-placement-slot{margin:12px auto}}
+
+
+/* Compact direct placements on phones; network ad dimensions are provider-controlled. */
+.et-placement .et-placement-link img{border-radius:10px}
+@media(max-width:700px){
+ .et-placement-slot{margin-top:8px;margin-bottom:8px;gap:8px}
+ .et-placement .et-placement-link{display:grid!important;grid-template-columns:80px minmax(0,1fr);gap:4px 10px!important;padding:10px;height:auto;align-items:start!important}
+ .et-placement .et-placement-link img{grid-column:1;grid-row:1/3;width:80px!important;max-width:100%;height:72px!important;max-height:72px!important;aspect-ratio:auto;object-fit:contain;align-self:center}
+ .et-placement .et-placement-copy{display:contents}
+ .et-placement .et-placement-copy strong{grid-column:2;grid-row:1;font-size:14px;line-height:1.35;margin:0}
+ .et-placement .et-placement-copy small{grid-column:2;grid-row:2;font-size:10px;line-height:1.4;margin:0;text-align:left;align-self:start}
+ .et-placement .et-placement-copy p{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.45;margin:4px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .et-placement .et-placement-copy span{grid-column:1/-1;grid-row:4;font-size:12px;margin:3px 0 0}
+ .et-placement .et-placement-link:not(:has(img)){grid-template-columns:minmax(0,1fr)}
+ .et-placement .et-placement-link:not(:has(img)) .et-placement-copy strong,
+ .et-placement .et-placement-link:not(:has(img)) .et-placement-copy small{grid-column:1}
+ .et-school-square .et-placement{min-height:0}
+}
+
+/* Desktop square direct placements use the compact mobile layout. */
+@media(min-width:801px){
+ .et-school-square.et-placement-slot{width:100%;max-width:none}
+ .et-school-square .et-placement{width:100%;min-height:0;box-sizing:border-box}
+ .et-school-square .et-placement-link{display:grid!important;grid-template-columns:80px minmax(0,1fr);gap:4px 10px!important;padding:10px;height:auto;align-items:start!important;box-sizing:border-box;width:100%}
+ .et-school-square .et-placement-link img{grid-column:1;grid-row:1/3;width:80px!important;max-width:100%;height:72px!important;max-height:72px!important;object-fit:contain;align-self:center}
+ .et-school-square .et-placement-copy{display:contents}
+ .et-school-square .et-placement-copy strong{grid-column:2;grid-row:1;font-size:14px;line-height:1.35;margin:0}
+ .et-school-square .et-placement-copy small{grid-column:2;grid-row:2;font-size:10px;line-height:1.4;margin:0;align-self:start}
+ .et-school-square .et-placement-copy p{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.45;margin:4px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ .et-school-square .et-placement-copy span{grid-column:1/-1;grid-row:4;font-size:12px;margin:3px 0 0}
+ .et-school-square .et-placement-link:not(:has(img)){grid-template-columns:minmax(0,1fr)}
+ .et-school-square .et-placement-link:not(:has(img)) .et-placement-copy strong,
+ .et-school-square .et-placement-link:not(:has(img)) .et-placement-copy small{grid-column:1}
+}
+
+.et-sidebar-square.et-placement-slot{width:100%;max-width:300px;margin:12px auto;display:block}
+@media(min-width:801px){
+ .et-sidebar-square .et-placement-link{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0}
+ .et-sidebar-square .et-placement-link img{width:100%;max-width:none;height:auto;aspect-ratio:1;max-height:none;object-fit:contain}
+ .et-sidebar-square .et-placement-copy{padding:10px}
+ .et-sidebar-square .et-placement-copy strong{font-size:15px}
+ .et-sidebar-square .et-placement-copy p{font-size:12px;line-height:1.45}
+}
+@media(max-width:800px){.et-sidebar-square.et-placement-slot{width:calc(100% - 32px);max-width:none}}
+
+@media(min-width:801px){
+ .sidebar:has(.et-sidebar-square:not([hidden])){overflow-y:auto;overflow-x:hidden}
+ .sidebar .et-sidebar-square.et-placement-slot{width:calc(100% - 24px);max-width:300px;margin:12px auto;flex-shrink:0;clear:both}
+ .sidebar .et-sidebar-square .et-placement{width:100%;flex:none}
+ .sidebar .et-sidebar-square .et-placement-link{padding:0;color:#172b4d!important;background:#fff;text-decoration:none}
+ .sidebar .et-sidebar-square .et-placement-link img{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1;object-fit:contain}
+}
+
+/* Sidebar Square displays only the image and sponsor identity. */
+.et-sidebar-square .et-placement-copy strong,
+.et-sidebar-square .et-placement-copy p,
+.et-sidebar-square .et-placement-copy span{display:none!important}
+.et-sidebar-square .et-placement-copy small{margin:0;font-size:11px;text-align:center}
+@media(min-width:801px){
+ .et-sidebar-square.et-placement-slot{max-width:180px}
+ .sidebar .et-sidebar-square.et-placement-slot{width:calc(100% - 24px);max-width:180px}
+ .et-sidebar-square .et-placement-copy{display:block;padding:8px}
+}
+@media(max-width:800px){
+ .et-sidebar-square .et-placement-copy small{grid-column:2;grid-row:1/3;align-self:center;text-align:left}
+}

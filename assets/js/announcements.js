@@ -21,19 +21,27 @@ document.addEventListener('DOMContentLoaded', function () {
         const article = document.createElement('article');
         article.className = 'announcement-bar';
         let visual;
-        if (item.media_type === 'image' && item.media_url) {
-            visual = document.createElement('img');
-            visual.className = 'announcement-thumbnail';
-            visual.src = item.media_url;
-            visual.alt = '';
-            visual.loading = 'lazy';
-            visual.decoding = 'async';
-            visual.referrerPolicy = 'no-referrer';
+        if (['image', 'youtube'].includes(item.media_type) && (item.preview_url || item.media_url)) {
+            visual = document.createElement('a');
+            visual.className = 'announcement-media-preview';
+            visual.setAttribute('aria-label', item.title);
+            setExternalLink(visual, item.href, item.external);
+            const image = document.createElement('img');
+            image.className = 'announcement-thumbnail';
+            image.src = item.preview_url || item.media_url;
+            image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+            image.referrerPolicy = 'no-referrer';
+            visual.appendChild(image);
+            if (item.media_type === 'youtube') {
+                const play = document.createElement('span');
+                play.className = 'announcement-preview-play';
+                play.setAttribute('aria-hidden', 'true'); play.textContent = '\u25b6';
+                visual.appendChild(play);
+            }
         } else {
-            visual = document.createElement('span');
+            visual = document.createElement('div');
             visual.className = 'announcement-icon';
-            visual.setAttribute('aria-hidden', 'true');
-            visual.textContent = item.media_type === 'youtube' ? '▶' : '!';
+            visual.setAttribute('aria-hidden', 'true'); visual.textContent = '!';
         }
         const copy = document.createElement('div');
         copy.className = 'announcement-copy';
@@ -45,6 +53,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const description = document.createElement('p');
         description.textContent = item.excerpt;
         copy.append(label, heading, description);
+        const dateValue = item.published_at || item.updated_at;
+        if (dateValue) {
+            const date = new Date(String(dateValue).replace(' ', 'T') + 'Z');
+            if (!Number.isNaN(date.getTime())) {
+                const time = document.createElement('time');
+                time.className = 'announcement-date'; time.dateTime = date.toISOString();
+                time.textContent = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Africa/Dar_es_Salaam'}).format(date);
+                copy.appendChild(time);
+            }
+        }
         const link = document.createElement('a');
         link.className = 'announcement-button';
         link.textContent = 'Soma taarifa →';

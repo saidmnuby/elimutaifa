@@ -16,6 +16,29 @@ function et_email_address(string $email): string {
     if ($email !== '' && (strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/',$email))) throw new InvalidArgumentException('Enter a valid email address.');
     return $email;
 }
+function et_email_verified_address(PDO $db,int $id): string {
+    $email=et_email_setting($db,'admin_email_address_'.$id)??'';
+    $verified=json_decode(et_email_setting($db,'admin_email_verified_'.$id)??'{}',true)?:[];
+    return $email!=='' && ($verified['email']??'')===$email && !empty($verified['at']) ? et_email_address($email) : '';
+}
+/** System email permission is independent of address verification. */
+function et_email_system_access(PDO $db,int $id): bool {
+    $q=$db->prepare('SELECT role,is_active FROM admin_users WHERE id=? AND deleted_at IS NULL');
+    $q->execute([$id]); $account=$q->fetch();
+    if (!$account || $account['role']!=='owner' || !(int)$account['is_active']) return false;
+    $saved=et_email_setting($db,'admin_email_system_access_'.$id);
+    return $saved===null ? $account['role']==='owner' : $saved==='1';
+}
+function et_email_system_address(PDO $db,int $id): string {
+    return et_email_system_access($db,$id) ? et_email_verified_address($db,$id) : '';
+}
+function et_email_set_account_address(PDO $db,int $id,string $email): void {
+    $email=et_email_address($email);
+    if ((et_email_setting($db,'admin_email_address_'.$id)??'')!==$email) {
+        $db->prepare('DELETE FROM app_settings WHERE setting_key IN (?,?)')->execute(['admin_email_verified_'.$id,'admin_email_verification_'.$id]);
+    }
+    et_email_save($db,'admin_email_address_'.$id,$email);
+}
 /** Pinned main owner: never transfer sender access when an account is disabled. */
 function et_email_main_owner(PDO $db,int $userId): bool {
     $mainId=(int)(et_email_setting($db,'admin_email_main_owner_id') ?? '0');
@@ -66,7 +89,7 @@ function et_email_setup(PDO $db, int $ownerId, string $provider, string $sender,
         if (!preg_match('/^[a-zA-Z0-9]{16}$/D',$secret)) throw new InvalidArgumentException('Enter the 16-character Google App Password, not your normal Gmail password.');
     } elseif (strlen(trim($secret))<20 || strlen($secret)>512 || preg_match('/[\r\n]/',$secret)) throw new InvalidArgumentException('Enter a valid Brevo API key.');
     $config=['provider'=>$provider,'from_email'=>$sender,'from_name'=>'ElimuTaifa','username'=>$sender,'password'=>$secret,'host'=>'smtp.gmail.com','port'=>587,'encryption'=>'tls'];
-    $item=['to'=>$recipient,'subject'=>'ElimuTaifa: email setup test','body'=>'Your ElimuTaifa email connection test was accepted. You can now receive admin notifications.'];
+    $item=['to'=>$recipient,'subject'=>'ElimuTaifa: email setup test','body'=>'This is an ElimuTaifa system sender test. Verify your notification email in Account before receiving notifications.'];
     try { ($send ?? 'et_email_transport_send')($item,$config); }
     catch (Throwable) { throw new RuntimeException($provider==='gmail' ? 'Gmail test failed. Check the email and App Password, then try again.' : 'Brevo test failed. Check the API key and verified sender email, then try again.'); }
     $iv=random_bytes(12); $encrypted=openssl_encrypt($secret,'aes-256-gcm',et_mfa_key(),OPENSSL_RAW_DATA,$iv,$tag,'email:sender');
@@ -80,7 +103,7 @@ function et_email_setup(PDO $db, int $ownerId, string $provider, string $sender,
             $q=$db->prepare('UPDATE app_settings SET setting_value=?,updated_at=? WHERE setting_key=? AND setting_value=?'); $q->execute([$new,et_utc_now(),'admin_email_sender',$oldRaw]);
             if ($q->rowCount()!==1) throw new RuntimeException('Email settings changed. Reload the page and try again.');
         }
-        et_email_save($db,'admin_email_address_'.$ownerId,$recipient);
+        et_email_set_account_address($db,$ownerId,$recipient);
         et_email_save($db,'admin_email_enabled','1'); $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
 }
@@ -92,17 +115,19 @@ function et_admin_email_event(string $event, array $subject, ?PDO $db = null): v
         if (!in_array($event,['login','created'],true)) throw new InvalidArgumentException('Invalid notification event.');
         $preferences=json_decode(et_email_setting($db,'notification_preferences') ?? '{}',true) ?: [];
         if (isset($preferences[$event]) && !$preferences[$event]) return;
-        $q = $db->prepare("SELECT id FROM admin_users WHERE is_active=1 AND deleted_at IS NULL AND (role='owner' OR id=?)"); $q->execute([(int)$subject['id']]);
+        $q = $db->prepare("SELECT id FROM admin_users WHERE is_active=1 AND deleted_at IS NULL "); $q->execute();
         $recipients = [];
         foreach ($q->fetchAll() as $user) {
-            $email = et_email_address(et_email_setting($db,'admin_email_address_' . $user['id']) ?? '');
+            $email = et_email_system_address($db,(int)$user['id']);
             if ($email !== '') $recipients[strtolower($email)] = $email;
         }
         $time = (new DateTimeImmutable('now',new DateTimeZone('Africa/Dar_es_Salaam')))->format('Y-m-d H:i:s') . ' EAT';
         $title = $event === 'login' ? 'Admin signed in' : 'Admin account created';
         $body = "ElimuTaifa notification\n\n" . $title . "\nName: " . $subject['display_name'] . "\nUsername: " . $subject['username'] . "\nRole: " . $subject['role'] . "\nTime: " . $time . "\n\nIf this was unexpected, contact the owner and review the admin audit log.\nPasswords and sign-in codes are never included in these messages.";
         foreach ($recipients as $recipient) {
-            et_email_save($db,'admin_email_outbox_' . bin2hex(random_bytes(16)),json_encode(['status'=>'pending','event'=>$event,'to'=>$recipient,'subject'=>'ElimuTaifa: '.$title,'body'=>$body,'created_at'=>et_utc_now(),'attempts'=>0],JSON_THROW_ON_ERROR));
+            $key = 'admin_email_outbox_' . bin2hex(random_bytes(16));
+            et_email_save($db,$key,json_encode(['status'=>'pending','event'=>$event,'to'=>$recipient,'subject'=>'ElimuTaifa: '.$title,'body'=>$body,'created_at'=>et_utc_now(),'attempts'=>0],JSON_THROW_ON_ERROR));
+            et_email_schedule_request($db, $key);
         }
     } catch (Throwable) {
         error_log('ElimuTaifa: could not queue an admin email notification.');
@@ -114,9 +139,10 @@ function et_email_smtp_send(array $item): void {
     et_email_transport_send($item,et_email_config());
 }
 function et_email_transport_send(array $item, array $config): void {
+    require_once __DIR__.'/email_template.php';
     if (($config['provider'] ?? 'gmail')==='brevo') {
         $curl=curl_init('https://api.brevo.com/v3/smtp/email');
-        curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Content-Type: application/json','Accept: application/json','api-key: '.$config['password']],CURLOPT_POSTFIELDS=>json_encode(['sender'=>['email'=>et_email_address($config['from_email']),'name'=>$config['from_name']],'to'=>[['email'=>et_email_address($item['to'])]],'subject'=>$item['subject'],'textContent'=>$item['body']],JSON_THROW_ON_ERROR)]);
+        curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Content-Type: application/json','Accept: application/json','api-key: '.$config['password']],CURLOPT_POSTFIELDS=>json_encode(['sender'=>['email'=>et_email_address($config['from_email']),'name'=>$config['from_name']],'to'=>[['email'=>et_email_address($item['to'])]],'subject'=>$item['subject'],'htmlContent'=>et_email_brevo_content($item)['htmlContent'],'textContent'=>$item['body']],JSON_THROW_ON_ERROR)]);
         $response=curl_exec($curl); $status=curl_getinfo($curl,CURLINFO_HTTP_CODE); curl_close($curl);
         if ($status!==201 || !is_string($response) || empty(json_decode($response,true)['messageId'])) throw new RuntimeException('The email provider did not accept the message.');
         return;
@@ -127,23 +153,49 @@ function et_email_transport_send(array $item, array $config): void {
     $mail->SMTPAuth = true; $mail->Username = $config['username']; $mail->Password = $config['password'];
     $mail->SMTPSecure = $config['encryption']; $mail->Timeout = 15; $mail->SMTPDebug = 0; $mail->CharSet = 'UTF-8';
     $mail->setFrom(et_email_address($config['from_email']),$config['from_name']);
-    $mail->addAddress(et_email_address($item['to'])); $mail->Subject = $item['subject']; $mail->Body = $item['body'];
+    $mail->addAddress(et_email_address($item['to'])); $mail->Subject = $item['subject'];
+    et_email_apply_branding($mail,$item);
     $mail->send();
 }
 function et_email_queue_test(PDO $db, int $userId): void {
     if (et_email_setting($db,'admin_email_enabled') !== '1' || !et_email_ready()) throw new RuntimeException('Connect the sender and enable notifications first.');
-    $address = et_email_address(et_email_setting($db,'admin_email_address_'.$userId) ?? '');
+    $address = et_email_system_address($db,$userId);
     if ($address === '') throw new RuntimeException('Save your recipient email first.');
     et_email_save($db,'admin_email_outbox_'.bin2hex(random_bytes(16)),json_encode(['status'=>'pending','event'=>'test','to'=>$address,'subject'=>'ElimuTaifa: email test','body'=>'This is a test of ElimuTaifa admin email notifications.','created_at'=>et_utc_now(),'attempts'=>0],JSON_THROW_ON_ERROR));
 }
-/** Worker-only transport. Atomic claiming stops two workers sending the same item. */
-function et_email_process(PDO $db, ?callable $send = null): array {
+/** Opt-in shared-host delivery; only process keys queued by this request. */
+function et_email_schedule_request(PDO $db, string $key): void {
+    if (PHP_SAPI === 'cli') return;
+    $file = dirname(__DIR__) . '/storage/email-delivery.php';
+    $config = is_file($file) ? require $file : [];
+    if (!is_array($config) || ($config['mode'] ?? '') !== 'request') return;
+    static $keys = [], $registered = false;
+    $keys[$key] = $key;
+    if ($registered) return;
+    $registered = true;
+    register_shutdown_function(static function () use ($db, &$keys): void {
+        // Release session locks before network I/O; failure cannot undo login/submission.
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        try { et_email_process($db, null, array_values($keys)); }
+        catch (Throwable) { error_log('ElimuTaifa: request email delivery could not run.'); }
+    });
+}
+/** Atomic claiming prevents duplicate delivery by a cron worker and web request. */
+function et_email_process(PDO $db, ?callable $send = null, ?array $keys = null): array {
     if (et_email_setting($db,'admin_email_enabled') !== '1') return ['sent'=>0,'failed'=>0];
     if (!$send && !et_email_ready()) throw new RuntimeException('Configure the sender before running the email worker.');
     $send ??= 'et_email_smtp_send'; $counts = ['sent'=>0,'failed'=>0];
     $cutoff = gmdate('Y-m-d H:i:s',time()-14*86400);
     $db->prepare("DELETE FROM app_settings WHERE setting_key LIKE 'admin_email_outbox_%' AND updated_at < ? AND (setting_value LIKE '{\"status\":\"sent\",%' OR setting_value LIKE '{\"status\":\"failed\",%' OR setting_value LIKE '{\"status\":\"cancelled\",%')")->execute([$cutoff]);
-    $rows = $db->query("SELECT setting_key,setting_value FROM app_settings WHERE setting_key LIKE 'admin_email_outbox_%' AND setting_value LIKE '{\"status\":\"pending\",%' ORDER BY updated_at,setting_key LIMIT 20")->fetchAll();
+    $sql = "SELECT setting_key,setting_value FROM app_settings WHERE setting_key LIKE 'admin_email_outbox_%' AND setting_value LIKE '{\"status\":\"pending\",%'";
+    if ($keys !== null) {
+        if ($keys === []) return $counts;
+        $sql .= ' AND setting_key IN (' . implode(',', array_fill(0, count($keys), '?')) . ')';
+    }
+    $query = $db->prepare($sql . ' ORDER BY updated_at,setting_key LIMIT 20');
+    $query->execute($keys ?? []);
+    $rows = $query->fetchAll();
     $processed = 0;
     foreach ($rows as $row) {
         if (et_email_setting($db,'admin_email_enabled') !== '1') break;
@@ -157,9 +209,13 @@ function et_email_process(PDO $db, ?callable $send = null): array {
         // Re-check recipients after account access or address changes.
         $active = [];
         foreach ($db->query('SELECT id FROM admin_users WHERE is_active=1 AND deleted_at IS NULL')->fetchAll() as $user) {
-            $active[] = strtolower(et_email_setting($db,'admin_email_address_' . $user['id']) ?? '');
+            $active[] = strtolower(et_email_system_address($db,(int)$user['id']));
         }
-        if (!in_array(strtolower($item['to']),$active,true)) { $item['status']='cancelled'; }
+        if (($item['event']??'')==='contribution_thanks') {
+            require_once __DIR__.'/contribution_email.php';
+            $allowed=et_contribution_email_recipient($db,$item);
+        } else { $allowed=in_array(strtolower($item['to']),$active,true); }
+        if (!$allowed) { $item['status']='cancelled'; }
         else {
             try { $send($item); $item['status']='sent'; $item['sent_at']=et_utc_now(); $counts['sent']++; }
             catch (Throwable) { $item['status']='failed'; $item['error']='Delivery failed. Check email settings and provider status.'; $counts['failed']++; }

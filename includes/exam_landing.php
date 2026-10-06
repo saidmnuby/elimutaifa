@@ -16,7 +16,7 @@ function et_exam_render_years(string $html, string $level, ?PDO $database = null
     foreach ($cycles as $cycle) $options .= '<option value="' . $cycle['year'] . '">' . $cycle['year'] . '</option>';
     if (!$cycles) $options = '<option value="">Hakuna mwaka unaopatikana kwa sasa</option>';
     $html = preg_replace_callback('/(<select\b[^>]*\bname="(?:examYear|finalexamYear|year)"[^>]*>).*?(<\/select>)/s',
-        static fn(array $m): string => $m[1] . $options . $m[2], $html);
+        static fn(array $m): string => (preg_match('/\brequired\b/i', $m[1]) ? $m[1] : substr($m[1], 0, -1) . ' required>') . $options . $m[2], $html);
     // Service headings describe the examination, not a hardcoded release year.
     $html = str_replace([' 2026 (' . strtoupper($level) . ')', '(' . strtoupper($level) . ') mwaka 2026', '(' . strtoupper($level) . ') kwa mwaka 2026'],
         [' (' . strtoupper($level) . ')', '(' . strtoupper($level) . ')', '(' . strtoupper($level) . ')'], $html);

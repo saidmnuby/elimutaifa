@@ -56,13 +56,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/whatsapp-links.css?v=20261004.1">
-    <link rel="stylesheet" href="assets/css/home-selections.css?v=20260921.1">
+    <link rel="stylesheet" href="assets/css/whatsapp-links.css?v=20261004.6">
+    <link rel="stylesheet" href="assets/css/home-selections.css?v=20261005.3">
     <link rel="stylesheet" href="assets/css/consent.css">
     <script src="assets/js/consent.js"></script>
     <script src="assets/js/monitoring.js" defer></script>
-    <script src="assets/js/placements.js" defer></script>
+    <script src="assets/js/placements.js?v=20261005.28" defer></script>
     <script async custom-element="amp-ad" src="https://cdn.ampproject.org/v0/amp-ad-0.1.js"></script>
+<link rel="stylesheet" href="assets/css/footer.css?v=20261005.3">
 </head>
 <body class="home-page">
     <amp-ad width="100vw" height="320"
@@ -234,16 +235,12 @@
                         <button class="announcement-button" id="announcementOpen" type="button">Soma tangazo <i class="fa-solid fa-arrow-right"></i></button>
                     </article>
                 </div>
-                <a class="et-whatsapp-channel" href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer"><img src="assets/img/brand/whatsapp.svg" alt=""><span><strong>Fuata taarifa WhatsApp</strong><small>Jiunge na Channel ya ElimuTaifa kwa taarifa za elimu, matokeo na selection.</small></span><span aria-hidden="true">↗</span></a>
+                <a class="et-whatsapp-channel et-whatsapp-fixed" href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer" aria-label="Fuata WhatsApp Channel ya ElimuTaifa (tab mpya)"><img src="assets/img/brand/whatsapp.svg" alt="" width="26" height="26"><span>WhatsApp Channel</span></a>
             </section>
 
         </main><div data-et-placement-slot="bottom" data-et-placement-page="home" hidden></div>
 
-        <footer class="footer home-footer contact-footer">
-            <span>&copy; 2026 ElimuTaifa <b>·</b> Techware47</span>
-            <span><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel (tab mpya)"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp Channel ↗</a><a href="privacy/">Privacy Policy</a><a href="privacy/#terms">Terms of Use</a></span>
-
-        </footer>
+        <footer class="footer home-footer contact-footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="privacy/">Privacy Policy</a><a href="privacy/#terms">Terms of Use</a></nav></footer>
     </div>
 
     <aside class="announcement-popup" id="announcementPopup" aria-labelledby="announcement-popup-title" data-destination="#announcements" hidden>
@@ -257,7 +254,7 @@
         </a>
     </aside>
 
-    <script src="assets/js/announcements.js?v=20260921.1" defer></script>
+    <script src="assets/js/announcements.js?v=20261005.2" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const menuToggle = document.getElementById('menuToggle');

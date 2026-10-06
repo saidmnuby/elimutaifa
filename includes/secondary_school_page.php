@@ -75,7 +75,8 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
 <script src="../../../assets/js/consent.js" defer></script>
 <script src="../../../assets/js/secondary-schools.js?v=20261004.1" defer></script>
 <script src="../../../assets/js/monitoring.js" defer></script>
-<script src="../../../assets/js/placements.js" defer></script>
+<script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
+<link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
 </head>
 <body class="education-page level-results" data-exam="<?= ss_e($level) ?>"<?php if (in_array($level, ['acsee', 'csee', 'ftna'], true) && $selected): ?> data-recent-school-code="<?= ss_e($schoolCode) ?>" data-recent-school-name="<?= ss_e($selected['name']) ?>" data-recent-school-year="<?= (int) $year ?>"<?php endif; ?>>
 <div class="alert-box"><div id="alert-message" class="in-alert"></div></div>
@@ -98,7 +99,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
     </div>
     <div class="datetime-display"><span><?= ss_e($exam) ?> Â· School results</span></div>
 </header>
-<div data-et-placement-slot="top" data-et-placement-page="<?= ss_e($level) ?>" hidden></div>
+<div data-et-placement-slot="top" data-et-placement-page="<?= ss_e($level) ?>-schools" hidden></div>
 <main class="content-container">
 <div class="secondary-school-grid">
     <div class="secondary-school-context-column">
@@ -152,7 +153,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
     </section>
 </div>
 </main>
-<footer class="footer"><a href="../../../privacy/">Faragha na sera za matumizi</a></footer>
+<footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="<?= ss_e($level) ?>-schools" hidden></div>
 </div>
 </body>
 </html>

@@ -1,0 +1,27 @@
+﻿const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let ready;const events={};const coverage={all:['home','csee','sfna'],levels:['csee','sfna'],home:['home'],csee:['csee'],sfna:['sfna']};
+const boxes=Object.keys(coverage).map(value=>({value,checked:false,closest(){return null;},addEventListener(name,fn){this[name]=fn;}}));
+const document={addEventListener(name,fn){if(name==='DOMContentLoaded')ready=fn;else events[name]=fn;},getElementById(id){return id==='placementTargetCoverage'?{textContent:JSON.stringify(coverage)}:null;},querySelectorAll(){return boxes;},querySelector(){return null;}};
+vm.runInNewContext(fs.readFileSync('admin/assets/placement-targets.js','utf8'),{document});ready();
+const box=value=>boxes.find(item=>item.value===value);
+box('levels').checked=true;box('levels').change();
+assert.equal(box('csee').checked,true);assert.equal(box('csee').disabled,true);assert.equal(box('home').disabled,false);
+box('all').checked=true;box('all').change();assert.equal(box('levels').disabled,true);assert.equal(box('home').checked,true);
+box('all').checked=false;box('all').change();assert.equal(box('levels').checked,true);assert.equal(box('levels').disabled,false);assert.equal(box('home').checked,false);
+box('levels').checked=false;box('levels').change();assert.equal(box('csee').checked,false);assert.equal(box('csee').disabled,false);
+console.log('PASS: groups automatically check and lock covered pages, and removing groups restores independent choices.');
+
+boxes.forEach(box=>{box.checked=false;box.disabled=false;});
+document.getElementById=id=>id==='placementTargetCoverage'?{textContent:JSON.stringify(coverage)}:id==='placementReservedPages'?{textContent:JSON.stringify({top:['csee']})}:null;
+document.querySelector=()=>({value:'top',addEventListener(){}});
+vm.runInNewContext(fs.readFileSync('admin/assets/placement-targets.js','utf8'),{document});ready();
+assert.equal(box('csee').disabled,false);assert.equal(box('csee').checked,false);
+assert.equal(box('levels').disabled,false);
+const schoolCoverage={schools:['csee-schools','psle-schools'],'csee-schools':['csee-schools'],'psle-schools':['psle-schools']};
+boxes.splice(0,boxes.length,...Object.keys(schoolCoverage).map(value=>({value,checked:false,closest(){return null;},addEventListener(name,fn){this[name]=fn;}})));
+document.getElementById=id=>id==='placementTargetCoverage'?{textContent:JSON.stringify(schoolCoverage)}:id==='placementReservedPages'?{textContent:JSON.stringify({square:['csee-schools']})}:null;
+document.querySelector=()=>({value:'square',addEventListener(){}});
+vm.runInNewContext(fs.readFileSync('admin/assets/placement-targets.js','utf8'),{document});ready();
+assert.equal(box('csee-schools').checked,true);assert.equal(box('csee-schools').disabled,true);
+assert.equal(box('schools').disabled,true);assert.equal(box('psle-schools').disabled,false);
+console.log('PASS: only occupied Square positions lock pages; other positions remain available.');

@@ -35,11 +35,9 @@ assert.equal(link.target, '_blank');
 assert.equal(link.childNodes[0].childNodes[0].textContent, 'Sponsors · Test sponsor');
 assert.equal(link.childNodes[0].childNodes[1].textContent, entry.title);
 assert.equal(new URL(document.head.childNodes[0].href).pathname, '/get-results-faster/assets/css/placements.css');
-assert.equal(document.body.childNodes.length, 1);
-assert.equal(document.documentElement.dataset.etPlacementPopup, '1');
-assert.equal(document.body.childNodes[0].childNodes[1].childNodes[0].rel, 'sponsored noopener noreferrer');
-document.body.childNodes[0].childNodes[0].events.click();
-assert.equal(stored.get('elimutaifa-placement-popup-55'), 'seen');
+assert.equal(document.body.childNodes.length, 0);
+assert.equal(stored.size, 0);
+
 top.childNodes = []; bottom.childNodes = []; top.hidden = true; bottom.hidden = true;
 document.body.childNodes = []; delete document.documentElement.dataset.etPlacementPopup;
 preview.textContent = JSON.stringify({ items: [{ ...entry, href: 'javascript:alert(1)' }] });

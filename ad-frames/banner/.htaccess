@@ -1,0 +1,5 @@
+Options -Indexes
+<IfModule mod_headers.c>
+    # Provider creatives load inside a sandboxed frame, away from application DOM.
+    Header always set Content-Security-Policy "default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' 'unsafe-eval' https:; frame-src https:; img-src data: https:; style-src 'unsafe-inline' https:; connect-src https:; font-src data: https:; object-src 'none'; form-action 'none'; frame-ancestors 'self'"
+</IfModule>

@@ -1,0 +1,13 @@
+﻿const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let ready, answer=false, prompts=0;const handlers={},windowHandlers={},formHandlers={};
+const form={addEventListener(type,fn){formHandlers[type]=fn;}};
+const document={addEventListener(type,fn){if(type==='DOMContentLoaded')ready=fn;else handlers[type]=fn;},querySelector(){return form;}};
+const window={addEventListener(type,fn){windowHandlers[type]=fn;},confirm(){prompts++;return answer;}};
+vm.runInNewContext(fs.readFileSync('admin/assets/unsaved-guard.js','utf8'),{document,window,URL,location:{href:'http://localhost/admin/edit.php',origin:'http://localhost',pathname:'/admin/edit.php',search:''}});ready();
+const link={href:'http://localhost/admin/',target:'',hasAttribute(){return false;}};
+let prevented=false;const click={target:{closest(){return link;}},preventDefault(){prevented=true;}};
+handlers.click(click);assert.equal(prompts,0);
+formHandlers.input();handlers.click(click);assert.equal(prevented,true);assert.equal(prompts,1);
+let unloadPrevented=false;windowHandlers.beforeunload({preventDefault(){unloadPrevented=true;}});assert.equal(unloadPrevented,true);
+answer=true;handlers.click(click);unloadPrevented=false;windowHandlers.beforeunload({preventDefault(){unloadPrevented=true;}});assert.equal(unloadPrevented,false);
+console.log('PASS: clean editor leaves normally; unsaved edits prompt, Cancel retains edits and confirmed discard avoids a second unload prompt.');

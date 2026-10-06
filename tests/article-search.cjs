@@ -1,0 +1,13 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const events = {}, search = {value:'',addEventListener:(name,fn)=>events[name]=fn};
+const blank={value:'',textContent:'Choose an article'};
+const rows=[blank,{value:'1',textContent:'Same title | Results | Published | #1'}, {value:'2',textContent:'Same title | Selection | Draft | #2'}];
+const select={options:[...rows],value:'1',replaceChildren(node){this.options=[node];},appendChild(node){this.options.push(node);},addEventListener(){}};
+const status={};
+vm.runInNewContext(fs.readFileSync('admin/assets/article-search.js','utf8'),{document:{addEventListener(name,fn){fn();},querySelector(selector){return selector==='[data-article-search]'?search:selector==='[data-article-select]'?select:status;}}});
+search.value='selection #2';events.input();
+assert.deepEqual(select.options.map(row=>row.value),['','1','2']);
+assert.equal(select.value,'1');assert.match(status.textContent,/1 of 2/);
+search.value='missing';events.input();assert.deepEqual(select.options.map(row=>row.value),['','1']);assert.match(status.textContent,/Try another/);
+search.value='';events.input();assert.equal(select.options.length,3);
+console.log('PASS: multi-term search, duplicate title distinction, retained selection and empty results.');

@@ -124,17 +124,17 @@ The MVP provides:
 
 - login throttling, CSRF validation and time-limited admin sessions;
 - draft, scheduled, published and archived content;
-- distributed image/text banners and cards, sponsor labels, page/group targeting, priority, scheduling and preview through **Sponsors view**; see [placement management](docs/placements.md);
+- distributed image/text banners and cards, sponsor labels, page/group targeting, priority, scheduling and preview through **Sponsors & Ads**; see [placement management](docs/placements.md);
 - featured announcements and one active pop-up announcement;
-- internal announcement articles or validated external destinations;
+- internal announcement entries expanded within the listing, or validated external destinations;
 - optional HTTPS images or privacy-delayed YouTube videos attached to internal articles;
 - a contribution inbox with workflow statuses and internal notes;
-- audit logs and a read-only result-source overview;
+- audit logs and owner-managed examination source checks and publication;
 - owner-managed administrator accounts with access removal that preserves audit history;
 - first-party traffic summaries and grouped system/upstream error monitoring;
 - automatic sitemap regeneration when publication state changes.
 
-The first CLI-created account becomes the `owner`. Additional administrators can be created from **Admin → Admins** or with the same CLI command using a different username. Owners can promote, deactivate, or remove other accounts. Removal revokes access and anonymises the account while retaining historical audit relationships.
+The first CLI-created account becomes the `owner`. Additional administrators can be created from **Admin → Admins** or with the same CLI command using a different username. Owners can promote, deactivate, or remove ordinary Admin accounts through the current screen; Owner rows have protected controls. Removal revokes access and anonymises the account while retaining historical audit relationships.
 
 Content can be archived by an administrator. Only an owner can permanently delete an archived item; the deletion remains recorded in the audit log. Internal articles can contain one optional uploaded JPG/PNG/WebP image, HTTPS image URL, or YouTube video. Uploaded images are limited to 5 MB and stored under `uploads/content/` with random names. A YouTube cover image is visible before playback, while the player uses the privacy-enhanced domain and is created only after the visitor clicks play. Only one player remains active on a page at a time, and the visitor can close it.
 
@@ -166,7 +166,7 @@ Examination years and NECTA/TETEA routing are managed under **Admin → Result P
 
 - The result parsers depend on the HTML structure published by the external source. Re-test each examination level whenever NECTA or the archive changes its result-page layout.
 - Result availability depends on the external source and the selected examination year.
-- The community-feedback page stores validated submissions in the protected SQLite database for review in the admin inbox.
+- The community-feedback page stores validated submissions in the configured protected database (MariaDB in the current installation) for review in the admin inbox.
 - The application has no package-manager or frontend build step.
 
 ## Testing checklist
@@ -201,3 +201,13 @@ Before deployment, verify:
 ## License
 
 No license has been defined for this repository.
+
+## Current administration and SEO status
+
+- All staff accounts use authenticator 2FA; each account has separate recovery codes, password and notification email. The designated main owner alone manages the shared Gmail/Brevo sender and system notification schedule. See [email setup](docs/admin-email.md).
+- Notifications cover completed sign-ins, new staff accounts, critical issues, daily traffic and Friday reports. Background source checks do not change published mappings. Local delivery requires the computer and worker to run; production needs server cron.
+- Sponsors & Ads supports direct placements, AdSense display units and Adsterra Native Banner setup. Provider reporting APIs are not connected. See [network ads](docs/network-ads.md).
+- WhatsApp chat is on Contact; Home and Announcements link to the existing Channel.
+- The 13 main sitemap routes have been audited locally for basic SEO metadata. GitHub URLs are deliberate deployment placeholders. Admin, candidate and school-response routes are intentionally nonindexable. Individual announcement URLs currently redirect to fragment anchors; separate article indexing remains unfinished.
+- Deployment and performance work is documented in [production optimization](docs/production-optimization.md). Cloudflare/CDN and hosting OPcache are not enabled by editing this repository. Run `php scripts/setup_performance_indexes.php` for the date-based cleanup indexes on an existing database.
+- Manuals: [Content](docs/ElimuTaifa_Content_Management_Guide.docx), [Owner and Admin accounts](docs/ElimuTaifa_Owner_Admin_Account_Management_Guide.docx), [Result cycles](docs/ElimuTaifa_Results_Cycle_Management_Guide.docx), [Sponsors and Ads](docs/ElimuTaifa_Sponsors_Ads_Manual.docx).

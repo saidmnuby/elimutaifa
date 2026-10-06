@@ -64,7 +64,7 @@ function et_validate_content_input(array $input): array
         'destination_type' => trim((string) ($input['destination_type'] ?? 'internal')),
         'external_url' => trim((string) ($input['external_url'] ?? '')),
         'status' => trim((string) ($input['status'] ?? 'draft')),
-        'is_featured' => isset($input['is_featured']) ? 1 : 0,
+        'is_featured' => (string)($input['is_featured'] ?? '0') === '1' ? 1 : 0,
         'is_popup' => isset($input['is_popup']) ? 1 : 0,
         'published_at' => et_local_datetime_to_utc((string) ($input['published_at'] ?? '')),
         'expires_at' => et_local_datetime_to_utc((string) ($input['expires_at'] ?? '')),
@@ -324,7 +324,7 @@ WHERE status IN ('published', 'scheduled')
   AND published_at IS NOT NULL
   AND published_at <= :now
   AND (expires_at IS NULL OR expires_at > :expires_now)
-ORDER BY is_featured DESC, published_at DESC, id DESC
+ORDER BY updated_at DESC, published_at DESC, id DESC
 LIMIT :limit
 SQL);
     $statement->bindValue(':now', et_utc_now());

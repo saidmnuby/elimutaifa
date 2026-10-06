@@ -23,6 +23,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (!form) return;
+    const thanks = document.getElementById('contribution-thanks');
+    const again = document.getElementById('contribution-another');
+    if (again) again.addEventListener('click', function () {
+        thanks.hidden = true; form.hidden = false; form.querySelector('#topic').focus();
+    });
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (!form.reportValidity()) return;
@@ -41,7 +46,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     return data;
                 });
             })
-            .then(function (data) { showMessage(data.message, true); form.reset(); })
+            .then(function (data) {
+                showMessage(data.message, true); form.reset();
+                if (thanks) {
+                    form.hidden = true; thanks.hidden = false;
+                    document.getElementById('thanks-email').hidden = !data.thank_you_queued;
+                    thanks.focus();
+                }
+            })
             .catch(function (error) { showMessage(error.message || 'Ujumbe haukuweza kutumwa.', false); })
             .finally(function () { if (button) button.disabled = false; });
     });

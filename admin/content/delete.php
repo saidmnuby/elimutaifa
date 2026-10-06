@@ -27,14 +27,14 @@ if (!$item) {
     et_redirect('./');
 }
 if ($item['status'] !== 'archived') {
-    et_flash('error', 'Archive this content before deleting it permanently.');
+    et_flash('error', 'Archive this content before removing it.');
     et_redirect('./');
 }
 
 try {
     $database->beginTransaction();
-    $deleteStatement = $database->prepare("DELETE FROM content_items WHERE id=:id AND status='archived'");
-    $deleteStatement->execute(['id' => $id]);
+    $deleteStatement = $database->prepare("UPDATE content_items SET status='deleted', is_popup=0, is_featured=0, updated_by=:updated_by, updated_at=:updated_at WHERE id=:id AND status='archived'");
+    $deleteStatement->execute(['id'=>$id,'updated_by'=>(int)$user['id'],'updated_at'=>et_utc_now()]);
     if ($deleteStatement->rowCount() !== 1) {
         throw new RuntimeException('Content deletion did not affect one record.');
     }
@@ -44,13 +44,10 @@ try {
     if ($database->inTransaction()) {
         $database->rollBack();
     }
-    et_flash('error', 'Could not permanently delete the content.');
+    et_flash('error', 'Could not remove the content.');
     et_redirect('./');
 }
 
-$mediaDeleted = et_delete_managed_content_image((string) $item['media_url']);
 $sitemapUpdated = et_rebuild_sitemap($database);
-et_flash($sitemapUpdated && $mediaDeleted ? 'success' : 'error', $sitemapUpdated && $mediaDeleted
-    ? 'Content permanently deleted.'
-    : 'Content deleted, but its media or sitemap needs checking.');
+et_flash($sitemapUpdated ? 'success' : 'error', $sitemapUpdated ? 'Content permanently deleted.' : 'Content deleted, but the sitemap needs checking.');
 et_redirect('./');

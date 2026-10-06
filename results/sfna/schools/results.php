@@ -133,7 +133,8 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
     <script src="../../../assets/js/consent.js" defer></script>
     <script src="../../../assets/js/secondary-schools.js?v=20260927.5" defer></script>
     <script src="../../../assets/js/monitoring.js" defer></script>
-    <script src="../../../assets/js/placements.js" defer></script>
+    <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
+<link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
 </head>
 <body class="education-page level-results" data-exam="sfna">
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -163,7 +164,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
         <div data-et-placement-slot="top" data-et-placement-page="sfna-schools" hidden></div>
         <main class="content-container">
             <div class="secondary-school-grid sfna-school-results">
-                <section class="intro-card secondary-school-context">
+                <div class="secondary-school-context-column"><section class="intro-card secondary-school-context">
                     <span class="secondary-school-eyebrow">SFNA</span>
                     <h2><?= $escapedSchoolName ?></h2>
                     <p>Matokeo ya shule · <?= htmlspecialchars((string) $examYearLabel, ENT_QUOTES, 'UTF-8') ?></p>
@@ -177,7 +178,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
                             <a href="<?= htmlspecialchars($sourceUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Thibitisha kwenye chanzo rasmi ↗</a>
                         <?php endif; ?>
                     </nav>
-                </section>
+                </section></div>
                 <section class="right-column secondary-school-results">
                     <?php if ($error !== ''): ?>
                         <section class="card secondary-school-error" role="alert">
@@ -225,7 +226,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
             </div>
         </main>
         <div data-et-placement-slot="bottom" data-et-placement-page="sfna-schools" hidden></div>
-        <footer class="footer"><a href="../../../privacy/">Faragha na sera za matumizi</a></footer>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="sfna-schools" hidden></div>
     </div>
 </body>
 </html>

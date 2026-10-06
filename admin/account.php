@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/admin_auth.php';
 require_once __DIR__ . '/_layout.php';
+require_once dirname(__DIR__) . '/includes/email_verification.php';
 et_admin_boot();
 $user = et_require_admin_at_root();
 $error = '';
@@ -19,10 +20,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (($_POST['operation'] ?? '') === 'email') {
         try {
             $accountEmail=et_email_address((string)($_POST['email'] ?? ''));
-            et_email_save($database,'admin_email_address_'.$user['id'],$accountEmail);
+            et_email_set_account_address($database,(int)$user['id'],$accountEmail);
             et_audit((int)$user['id'],'account_email_changed','admin_user',(int)$user['id']);
-            et_flash('success','Account email saved.'); et_redirect('account.php');
+            et_flash('success','Account email saved. Verify it before receiving notifications or recovery codes.'); et_redirect('account.php');
         } catch (Throwable) { $error='Enter a valid email address.'; }
+    } elseif (in_array($_POST['operation']??'', ['email_send_code','email_verify_code'],true)) {
+        try {
+            if ($_POST['operation']==='email_send_code') {
+                et_email_verification_request($database,(int)$user['id']);
+                et_flash('success','Verification email accepted by the provider. Check your inbox and Spam.');
+            } else {
+                et_email_verification_confirm($database,(int)$user['id'],(string)($_POST['verification_code']??''));
+                et_audit((int)$user['id'],'account_email_verified','admin_user',(int)$user['id']);
+                et_flash('success','Email verified. This address can now receive notifications and recovery codes.');
+            }
+            et_redirect('account.php');
+        } catch(Throwable $e) { $error=$e instanceof PDOException?'Verification could not be saved. Try again.':$e->getMessage(); }
     } elseif (($_POST['operation'] ?? '') === 'email_setup') {
         et_require_owner($user);
         try {
@@ -91,6 +104,12 @@ et_admin_header('Account', $user, 'account');
                     <div class="form-field"><label for="account_email">Your notification email</label><input id="account_email" name="email" type="email" maxlength="254" value="<?= et_e($accountEmail) ?>" autocomplete="email"><small>Changing this updates only your account. Leave blank to stop receiving emails.</small></div>
                     <div class="account-actions"><button class="admin-button secondary" type="submit">Save my email</button></div>
                 </form>
+                <?php if ($accountEmail!==''): ?>
+                <?php if (et_email_verified_address($database,(int)$user['id'])!==''): ?><p><strong>Email verified ✓</strong> Notifications use this address. Verification is required again only if you change it.</p>
+                <?php else: ?><p><strong>Email not verified</strong> Notifications and recovery codes will not be sent here until you confirm a code.</p>
+                <form method="post" class="admin-form"><input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>"><input type="hidden" name="operation" value="email_send_code"><button class="admin-button secondary" type="submit">Send verification code</button><small>Code expires in 10 minutes. Up to 5 emails per hour; wait 60 seconds between requests.</small></form>
+                <form method="post" class="admin-form" style="margin-top:16px"><input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>"><input type="hidden" name="operation" value="email_verify_code"><div class="form-field"><label for="verification_code">Email verification code</label><input id="verification_code" name="verification_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div><button class="admin-button" type="submit">Verify email</button></form>
+                <?php endif; ?><?php endif; ?>
                 <?php if ($mainOwner): ?>
                 <h3>System email sender</h3><p>Only the main owner can manage this connection. It sends email for all accounts without changing their notification emails.</p>
                 <div class="account-connection <?= $connected?'is-connected':'' ?>"><span class="account-status-dot" aria-hidden="true"></span><div><strong><?= $connected?'Setup successful':'Not connected' ?></strong><p><?= $connected?et_e($providerName).' is connected. Notifications are on.':'Connect Gmail or Brevo to get started.' ?></p><?php if ($connected): ?><p><?= et_e($sender['from_email'] ?? '') ?></p><?php endif; ?></div></div>

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/includes/admin_auth.php';
 require_once dirname(__DIR__, 2) . '/includes/content.php';
+require_once dirname(__DIR__, 2) . '/includes/content_monitoring.php';
 require_once dirname(__DIR__) . '/_layout.php';
 et_admin_boot();
 $user = et_require_admin();
@@ -10,7 +11,7 @@ $database = et_db();
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: 0;
 $item = null;
 if ($id > 0) {
-    $statement = $database->prepare('SELECT * FROM content_items WHERE id = :id LIMIT 1');
+    $statement = $database->prepare("SELECT * FROM content_items WHERE id = :id AND status <> 'deleted' LIMIT 1");
     $statement->execute(['id' => $id]);
     $item = $statement->fetch();
     if (!$item) {
@@ -32,9 +33,15 @@ $imageUrlValue = ($values['media_type'] ?? 'none') === 'image' && !et_is_managed
     ? (string) $values['media_url']
     : '';
 $youtubeUrlValue = ($values['media_type'] ?? 'none') === 'youtube' ? (string) ($values['media_url'] ?? '') : '';
+$monitorMeta=et_content_monitor_meta($database)[$id]??[];
+$popupOwner=$database->query("SELECT id,title FROM content_items WHERE is_popup=1 AND status NOT IN ('archived','deleted') ORDER BY updated_at DESC LIMIT 1")->fetch();
+$homePriority=(int)($monitorMeta['home_priority']??((int)$values['is_featured']?50:0));
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $homePriority=filter_var($_POST['home_priority']??0,FILTER_VALIDATE_INT);
+    if($homePriority===false || $homePriority<0 || $homePriority>100) $errors['home_priority']='Enter a whole number from 0 to 100.';
+    if(isset($_POST['source_reviewed']) && trim((string)($_POST['source_url']??''))==='') $errors['source_reviewed']='Add the source link before marking it reviewed.';
     if (!et_verify_csrf($_POST['csrf_token'] ?? null)) {
         $errors['form'] = 'This request has expired. Reload the page.';
         $values = array_merge($values, $_POST);
@@ -45,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $imageUrlValue = trim((string) ($_POST['image_url'] ?? ''));
         $youtubeUrlValue = trim((string) ($_POST['youtube_url'] ?? ''));
         $validationInput = $_POST;
+        $validationInput['is_featured']=$homePriority>0?'1':'0';
         $validationInput['media_url'] = '';
         if ($selectedMediaType === 'image') {
             if ($imageUrlValue !== '') {
@@ -58,7 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($selectedMediaType === 'youtube') {
             $validationInput['media_url'] = $youtubeUrlValue;
         }
-        [$data, $errors] = et_validate_content_input($validationInput);
+        [$data, $validationErrors] = et_validate_content_input($validationInput);
+        $errors = array_merge($errors, $validationErrors);
         $values = array_merge($data, [
             'published_at' => (string) ($_POST['published_at'] ?? ''),
             'expires_at' => (string) ($_POST['expires_at'] ?? ''),
@@ -88,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $previousMediaUrl = (string) ($item['media_url'] ?? '');
             try {
                 $database->beginTransaction();
-                if ($data['is_popup'] === 1 && in_array($data['status'], ['published', 'scheduled'], true)) {
+                if ($data['is_popup'] === 1) {
                     $database->exec('UPDATE content_items SET is_popup = 0 WHERE is_popup = 1');
                 }
                 $parameters = $data + ['updated_at' => et_utc_now(), 'updated_by' => (int) $user['id']];
@@ -118,6 +127,8 @@ SQL);
                     $id = (int) $database->lastInsertId();
                     et_audit((int) $user['id'], 'content_created', 'content_item', $id, $data['title']);
                 }
+                $monitorMeta['home_priority']=(int)$homePriority;
+                et_content_save_monitor($database,$id,$data,isset($_POST['source_reviewed']),(int)$user['id'],$monitorMeta);
                 $database->commit();
             } catch (Throwable $exception) {
                 if ($database->inTransaction()) {
@@ -136,7 +147,7 @@ SQL);
                 }
                 $sitemapUpdated = et_rebuild_sitemap($database);
                 et_flash($sitemapUpdated ? 'success' : 'error', $sitemapUpdated ? 'Content saved.' : 'Content saved, but the sitemap could not be updated.');
-                et_redirect('edit.php?id=' . $id);
+                et_redirect('./');
             }
         }
     }
@@ -150,7 +161,7 @@ et_admin_header($id > 0 ? 'Edit content' : 'Add content', $user, 'content', '../
 ?>
 <div class="admin-page-heading"><div><p>Use simple language and add a source where needed.</p></div><?php if ($id > 0 && $item && $item['status'] === 'published' && $item['destination_type'] === 'internal'): ?><a class="admin-button secondary" href="../../announcements/#announcement-<?= et_e(rawurlencode($item['slug'])) ?>" target="_blank" rel="noopener">Preview ↗</a><?php endif; ?></div>
 <?php if (isset($errors['form'])): ?><div class="admin-alert error" role="alert"><?= et_e($errors['form']) ?></div><?php endif; ?>
-<form method="post" class="admin-form" enctype="multipart/form-data">
+<form data-unsaved-guard method="post" class="admin-form" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $id ?>">
     <section class="form-section"><h2>Basic details</h2><div class="form-grid">
         <div class="form-field"><label for="category">Category</label><select id="category" name="category"><?php foreach (ET_CONTENT_CATEGORIES as $key => $label): ?><option value="<?= et_e($key) ?>"<?= $values['category'] === $key ? ' selected' : '' ?>><?= et_e(et_admin_label($label)) ?></option><?php endforeach; ?></select><?php if (isset($errors['category'])): ?><span class="form-error"><?= et_e($errors['category']) ?></span><?php endif; ?></div>
@@ -189,24 +200,25 @@ et_admin_header($id > 0 ? 'Edit content' : 'Add content', $user, 'content', '../
         <div class="media-panel media-caption-panel" data-media-panel="caption"<?= in_array($values['media_type'], ['image', 'youtube'], true) ? '' : ' hidden' ?>><div class="form-field"><label for="media_caption">Media description</label><input id="media_caption" name="media_caption" maxlength="200" value="<?= et_e($values['media_caption']) ?>" placeholder="Describe the image or name the video"><small>Optional, but helps people understand the image or video.</small><?php if (isset($errors['media_caption'])): ?><span class="form-error"><?= et_e($errors['media_caption']) ?></span><?php endif; ?></div></div>
         <p class="media-external-note" id="mediaExternalNote" hidden>An external destination opens another website. It cannot include an image or embedded video on ElimuTaifa.</p>
     </section>
-    <section class="form-section"><h2>Source and link</h2><div class="form-grid">
+    <section class="form-section"><h2>Source and link</h2><div class="form-grid"><div class="form-field full"><label><input type="checkbox" name="source_reviewed" value="1"<?= isset($_POST['source_reviewed'])?' checked':'' ?>> I have checked this version against the source</label><small><?= !empty($monitorMeta['reviewed_at'])?'Last review: '.et_e(et_admin_datetime($monitorMeta['reviewed_at'])):'Not reviewed yet.' ?> Check again after changing the information.</small><?php if(isset($errors['source_reviewed'])): ?><span class="form-error"><?= et_e($errors['source_reviewed']) ?></span><?php endif; ?></div>
         <div class="form-field"><label for="source_name">Source name</label><input id="source_name" name="source_name" maxlength="120" value="<?= et_e($values['source_name']) ?>"><?php if (isset($errors['source_name'])): ?><span class="form-error"><?= et_e($errors['source_name']) ?></span><?php endif; ?></div>
         <div class="form-field"><label for="source_url">Source URL</label><input id="source_url" name="source_url" type="url" maxlength="1000" value="<?= et_e($values['source_url']) ?>"><?php if (isset($errors['source_url'])): ?><span class="form-error"><?= et_e($errors['source_url']) ?></span><?php endif; ?></div>
         <div class="form-field"><label for="destination_type">When the link is clicked</label><select id="destination_type" name="destination_type"><option value="internal"<?= $values['destination_type'] === 'internal' ? ' selected' : '' ?>>Open on the announcements page</option><option value="external"<?= $values['destination_type'] === 'external' ? ' selected' : '' ?>>Open another website</option></select></div>
         <div class="form-field"><label for="external_url">External destination URL</label><input id="external_url" name="external_url" type="url" maxlength="1000" value="<?= et_e($values['external_url']) ?>"><?php if (isset($errors['external_url'])): ?><span class="form-error"><?= et_e($errors['external_url']) ?></span><?php endif; ?></div>
     </div></section>
-    <section class="form-section"><h2>Publication</h2><div class="form-grid">
+    <section class="form-section"><h2>Publication</h2><div class="form-grid"><div class="form-field full"><label for="home_priority">Home priority</label><input id="home_priority" name="home_priority" type="number" min="0" max="100" step="1" required value="<?= et_e($homePriority===false?($_POST['home_priority']??''):$homePriority) ?>"><?php if(isset($errors['home_priority'])): ?><span class="form-error"><?= et_e($errors['home_priority']) ?></span><?php endif; ?><small>Use 0?100. Higher numbers appear first within the latest 10 on Home. Announcements stays ordered by date.</small></div>
         <div class="form-field"><label for="status">Status</label><select id="status" name="status"><?php foreach (ET_CONTENT_STATUSES as $key => $label): ?><option value="<?= et_e($key) ?>"<?= $values['status'] === $key ? ' selected' : '' ?>><?= et_e(et_admin_label($label)) ?></option><?php endforeach; ?></select></div>
         <div class="form-field"><label for="published_at">Publish date/time</label><input id="published_at" name="published_at" type="datetime-local" value="<?= et_e($values['published_at']) ?>"><small>Africa/Dar_es_Salaam</small><?php if (isset($errors['published_at'])): ?><span class="form-error"><?= et_e($errors['published_at']) ?></span><?php endif; ?></div>
         <div class="form-field"><label for="expires_at">Expire date/time</label><input id="expires_at" name="expires_at" type="datetime-local" value="<?= et_e($values['expires_at']) ?>"><small>Optional.</small><?php if (isset($errors['expires_at'])): ?><span class="form-error"><?= et_e($errors['expires_at']) ?></span><?php endif; ?></div>
-        <div class="form-field full check-row"><label><input type="checkbox" name="is_featured" value="1"<?= (int) $values['is_featured'] ? ' checked' : '' ?>> Show at the top of announcements</label><label><input type="checkbox" name="is_popup" value="1"<?= (int) $values['is_popup'] ? ' checked' : '' ?>> Show as a pop-up</label></div>
+        <div class="form-field full check-row"><label><input type="checkbox" name="is_popup" value="1"<?= (int) $values['is_popup'] ? ' checked' : '' ?>> Show as a pop-up</label><?php if($popupOwner && (int)$popupOwner['id']!==$id): ?><small>Currently assigned to <a href="edit.php?id=<?= (int)$popupOwner['id'] ?>"><?= et_e($popupOwner['title']) ?></a>. Check this option and save to move the pop-up here.</small><?php endif; ?><?php if(isset($errors['is_popup'])): ?><span class="form-error"><?= et_e($errors['is_popup']) ?></span><?php endif; ?></div>
     </div></section>
     <div class="form-actions"><button class="admin-button" type="submit">Save content</button><a class="admin-button secondary" href="./">Back</a></div>
 </form>
 <?php if ($id > 0 && $item && $item['status'] === 'archived' && ($user['role'] ?? '') === 'owner'): ?>
-<form class="content-danger-zone" method="post" action="delete.php" data-confirm="Permanently delete this content? This cannot be undone.">
+<form class="content-danger-zone" method="post" action="delete.php" data-confirm="Permanently delete this content? You cannot restore it from this system.">
     <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int) $id ?>">
-    <div><strong>Danger zone</strong><small>This content is archived and can be permanently deleted.</small></div><button class="admin-button danger small" type="submit">Delete permanently</button>
+    <div><strong>Danger zone</strong><small>This content is archived and can be permanently deleted.</small></div><button class="admin-button danger small" type="submit">Delete</button>
 </form>
 <?php endif; ?>
+<script src="../assets/unsaved-guard.js?v=20261005.1" defer></script>
 <?php et_admin_footer(); ?>

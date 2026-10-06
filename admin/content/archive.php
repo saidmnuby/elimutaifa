@@ -16,7 +16,7 @@ if ($id <= 0) {
     et_redirect('./');
 }
 $database = et_db();
-$statement = $database->prepare("UPDATE content_items SET status='archived', is_popup=0, updated_by=:updated_by, updated_at=:updated_at WHERE id=:id");
+$statement = $database->prepare("UPDATE content_items SET status='archived', is_popup=0, updated_by=:updated_by, updated_at=:updated_at WHERE id=:id AND status<>'deleted'");
 $statement->execute(['updated_by' => (int) $user['id'], 'updated_at' => et_utc_now(), 'id' => $id]);
 et_audit((int) $user['id'], 'content_archived', 'content_item', $id);
 et_rebuild_sitemap($database);

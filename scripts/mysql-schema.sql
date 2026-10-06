@@ -42,7 +42,7 @@ CREATE TABLE traffic_unique_visitors (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 CREATE TABLE traffic_recent (
  visitor_hash VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, path VARCHAR(255) NOT NULL,
- last_recorded_at BIGINT NOT NULL, PRIMARY KEY(visitor_hash,path)
+ last_recorded_at BIGINT NOT NULL, PRIMARY KEY(visitor_hash,path), INDEX idx_traffic_recent_recorded(last_recorded_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 CREATE TABLE system_events (
  id BIGINT AUTO_INCREMENT PRIMARY KEY, fingerprint VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
@@ -53,5 +53,5 @@ CREATE TABLE system_events (
  INDEX idx_system_events_status_seen(status,last_seen_at), INDEX idx_system_events_type_seen(event_type,last_seen_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 CREATE TABLE app_settings (
- setting_key VARCHAR(191) NOT NULL PRIMARY KEY, setting_value LONGTEXT NOT NULL, updated_at DATETIME NOT NULL
+ setting_key VARCHAR(191) NOT NULL PRIMARY KEY, setting_value LONGTEXT NOT NULL, updated_at DATETIME NOT NULL, INDEX idx_settings_updated(updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

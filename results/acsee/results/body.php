@@ -31,9 +31,10 @@
     <link rel="stylesheet" href="../../../assets/css/education.css">
     <script src="../../../assets/js/script.js"></script>
 
-    <script src="../../../assets/js/placements.js" defer></script>
+    <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/secondary-school-loading.css?v=20261004.1">
 <script src="../../../assets/js/secondary-school-loading.js?v=20261004.1" defer></script>
+<link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
 </head>
 <body class="education-page level-results" data-exam="acsee">
 
@@ -119,7 +120,7 @@
             <div class="grid-layout">
                 
                 <!-- Secondary Info Section -->
-                <section class="intro-card">
+                <div class="et-result-context-column"><section class="intro-card">
                     <div class="badge-fast">
                         <i class="fa-solid fa-bolt"></i> 
                         <span>ACSEE Examination Results</span>
@@ -131,7 +132,7 @@
                             kuandika index  namba ya mtihani na mwaka.
                         </p>
                     </section>
-                </section>
+                </section></div>
 
                 <?php if (!empty($result)): ?>
                 <!-- Right Column Forms -->
@@ -243,15 +244,7 @@
         </main><div data-et-placement-slot="bottom" data-et-placement-page="acsee-results" hidden></div>
 
         <!-- Footer Banner -->
-        <footer class="footer">
-            <div>
-               <span>&copy; 2026 ElimuTaifa <b>·</b> Techware47</span>
-            </div>
-            <div class="footer-links">
-                <a href="../../../privacy/">Sera za Matumizi</a> |
-                <a href="../../../privacy/">Faragha</a>
-            </div>
-        </footer>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="acsee-results" hidden></div>
     </div>
 
 </body>

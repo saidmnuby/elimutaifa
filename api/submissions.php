@@ -9,10 +9,10 @@ header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function et_submission_response(int $status, bool $ok, string $message): never
+function et_submission_response(int $status, bool $ok, string $message, bool $thankYouQueued = false): never
 {
     http_response_code($status);
-    echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(['ok' => $ok, 'message' => $message, 'thank_you_queued' => $thankYouQueued], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -74,4 +74,10 @@ $statement->execute([
     'topic' => $topic, 'sender_role' => $senderRole, 'contact' => $contact,
     'message' => $message, 'ip_hash' => $ipHash, 'created_at' => $now, 'updated_at' => $now,
 ]);
-et_submission_response(201, true, 'Ujumbe wako umetumwa. Asante kwa kushiriki.');
+$submissionId=(int)$database->lastInsertId();
+$thankYouQueued=false;
+try {
+    require_once dirname(__DIR__).'/includes/contribution_email.php';
+    $thankYouQueued=et_contribution_thank_you($database,$submissionId,$contact);
+} catch (Throwable) { error_log('ElimuTaifa: contribution acknowledgement could not be queued.'); }
+et_submission_response(201, true, 'Ujumbe wako umetumwa. Asante kwa kushiriki.', $thankYouQueued);

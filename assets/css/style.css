@@ -1638,7 +1638,7 @@ a.announcement-button {
             color: #FFFFFF;
         }
 
-        .header-title h1 {
+        .header-title :is(h1,.header-brand) {
             font-size: 20px;
             font-weight: 700;
             letter-spacing: 0.5px;

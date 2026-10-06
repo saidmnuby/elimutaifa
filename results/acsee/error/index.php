@@ -44,9 +44,10 @@ require_once __DIR__ . '/header.php';
     <link rel="stylesheet" href="../../../assets/css/education.css?v=20261002.2">
     <script src="../../../assets/js/script.js"></script>
 
-    <script src="../../../assets/js/placements.js" defer></script>
+    <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/secondary-school-loading.css?v=20261004.1">
 <script src="../../../assets/js/secondary-school-loading.js?v=20261004.1" defer></script>
+<link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
 </head>
 <body class="education-page level-error" data-exam="acsee">
     
@@ -192,7 +193,7 @@ require_once __DIR__ . '/header.php';
     <label class="form-label"><i class="fa-regular fa-calendar-days" style="color:var(--primary-green); margin-right: 4px;"></i>Chagua mwaka</label>
     <div class="options" id="year-options" >
         <label class="year-label" for="year" >Mwaka :</label>
-        <select id="year" name="examYear">
+        <select id="year" name="examYear" required>
             <option value="none" disabled>Chagua Mwaka</option>
             <option value="2026" selected>2026</option>
             <option value="2025">2025</option>
@@ -223,15 +224,7 @@ require_once __DIR__ . '/header.php';
         </main><div data-et-placement-slot="bottom" data-et-placement-page="acsee-error" hidden></div>
 
         <!-- Footer Banner -->
-        <footer class="footer">
-            <div>
-               <span>&copy; 2026 ElimuTaifa <b>·</b> Techware47</span>
-            </div>
-            <div class="footer-links">
-                <a href="../../../privacy/">Sera za Matumizi</a> |
-                <a href="../../../privacy/">Faragha</a>
-            </div>
-        </footer>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer>
     </div>
 
 </body>

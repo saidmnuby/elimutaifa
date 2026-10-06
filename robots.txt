@@ -1,8 +1,18 @@
 User-agent: *
 Allow: /
 
+Disallow: /admin/
+Disallow: /api/
+Disallow: /docs/
 Disallow: /includes/
 Disallow: /scripts/
 Disallow: /tests/
+
+Disallow: /elimutaifa/admin/
+Disallow: /elimutaifa/api/
+Disallow: /elimutaifa/docs/
+Disallow: /elimutaifa/includes/
+Disallow: /elimutaifa/scripts/
+Disallow: /elimutaifa/tests/
 
 Sitemap: https://saidmnuby.github.io/elimutaifa/sitemap.xml

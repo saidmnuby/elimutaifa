@@ -23,6 +23,7 @@ require_once __DIR__ . '/header.php';
     <script src="../assets/js/script.js"></script>
 
 
+<link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
 </head>
 <body class="education-page level-error" data-exam="acsee">
     <?php $examLabel = 'ACSEE'; require dirname(__DIR__, 3) . '/includes/error_card.php'; ?>
@@ -214,15 +215,7 @@ require_once __DIR__ . '/header.php';
         </main>
 
         <!-- Footer Banner -->
-        <footer class="footer">
-            <div class="footer-text">
-            <span>&copy; 2026 ElimuTaifa <b>·</b> Techware47</span>
-            </div>
-            <div class="footer-links">
-                <a href="../../../privacy/">Sera za Matumizi</a> |
-                <a href="../../../privacy/">Faragha</a>
-            </div>
-        </footer>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer>
     </div>
 
     <!-- Interactive Behavior JavaScript -->
