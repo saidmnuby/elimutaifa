@@ -122,3 +122,9 @@
     .fo-result-details dt{margin-bottom:4px}
     .fo-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px}
 }
+/* Choose one search method without losing the values already entered. */
+.fo-search-modes{display:flex;gap:8px;width:100%;margin-bottom:12px}
+.fo-search-modes button{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #cdddeb;border-radius:10px;background:#fff;color:#031b4e;font:inherit;font-weight:700;cursor:pointer}
+.fo-search-modes button[aria-pressed="true"]{background:#031b4e;border-color:#031b4e;color:#fff}
+.fo-search-modes button:focus-visible{outline:3px solid #0a7f49;outline-offset:2px}
+.education-page .fo-search-panel[hidden]{display:none!important}

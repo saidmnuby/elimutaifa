@@ -47,6 +47,15 @@ function et_email_html(array $item, string $logoSrc = '', array $socialIcons = [
         $paragraphs.='<p style="margin:0 0 18px;line-height:1.65;color:#334155;font-size:15px;overflow-wrap:anywhere">'.nl2br($escape($block),false).'</p>';
     }
     $contribution=($item['event']??'')==='contribution_thanks';
+    $publicUpdate=in_array($item['event']??'',['public_subscription_confirm','public_release'],true) || !empty($item['guide']);
+    if($publicUpdate) {
+        foreach(['action_url'=>($item['event']==='public_subscription_confirm'?'Thibitisha email':(!empty($item['guide'])?(string)($item['action_label']??'Fungua ukurasa'):'Angalia taarifa')),'unsubscribe_url'=>'Acha kupata taarifa'] as $field=>$label) {
+            $url=(string)($item[$field]??'');$parsed=parse_url($url);
+            if(filter_var($url,FILTER_VALIDATE_URL) && !isset($parsed['user']) && !isset($parsed['pass']) && (($parsed['scheme']??'')==='https' || (($parsed['scheme']??'')==='http' && in_array($parsed['host']??'',['localhost','127.0.0.1'],true)))) {
+                $paragraphs.='<p><a href="'.$escape($url).'" style="display:inline-block;padding:13px 18px;background:#058249;color:#fff;border-radius:8px;font-weight:bold;text-decoration:none">'.$escape($label).'</a></p>';
+            }
+        }
+    }
     $socials='';
     if ($contribution) {
         $links=[['whatsapp','WhatsApp Channel','https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l'],['facebook','Facebook','https://www.facebook.com/profile.php?id=61594187877283'],['instagram','Instagram','https://www.instagram.com/elimutaifa'],['youtube','YouTube','https://www.youtube.com/@elimutaifa'],['tiktok','TikTok','https://www.tiktok.com/@elimutaifa']];
@@ -64,9 +73,9 @@ function et_email_html(array $item, string $logoSrc = '', array $socialIcons = [
         .'<tr><td style="padding:24px;background:#031b4e;border-radius:12px 12px 0 0"><table role="presentation" cellspacing="0" cellpadding="0"><tr>'
         .($logo!==''?'<td style="padding-right:16px">'.$logo.'</td>':'')
         .'<td><p style="margin:0;color:#fff;font-size:23px;font-weight:bold">ElimuTaifa</p><p style="margin:6px 0 0;color:#b6ebcb;font-size:12px">Prepare for success</p></td></tr></table></td></tr>'
-        .'<tr><td style="padding:28px 24px"><p style="margin:0 0 10px;color:#058249;font-size:11px;font-weight:bold;letter-spacing:1px">'.($contribution?'COMMUNITY DESK':'SYSTEM NOTIFICATION').'</p>'
+        .'<tr><td style="padding:28px 24px"><p style="margin:0 0 10px;color:#058249;font-size:11px;font-weight:bold;letter-spacing:1px">'.($publicUpdate?'TAARIFA ZA ELIMUTAIFA':($contribution?'COMMUNITY DESK':'SYSTEM NOTIFICATION')).'</p>'
         .'<h1 style="margin:0 0 22px;color:#031b4e;font-size:24px;line-height:1.3">'.$escape($title).'</h1>'.$paragraphs.$socials.'</td></tr>'
-        .'<tr><td style="padding:18px 24px;border-top:1px solid #e2e8f0"><p style="margin:0;color:#64748b;font-size:12px;line-height:1.6">'.($contribution?'Sent by ElimuTaifa | Prepare for success':'Sent automatically by ElimuTaifa. Keep passwords, authenticator codes and recovery codes private.').'</p></td></tr>'
+        .'<tr><td style="padding:18px 24px;border-top:1px solid #e2e8f0"><p style="margin:0;color:#64748b;font-size:12px;line-height:1.6">'.($publicUpdate?(!empty($item['guide'])?'ElimuTaifa | Mwongozo wa kutafuta taarifa za elimu':'ElimuTaifa | Taarifa za elimu kwa usajili uliokubaliwa'):($contribution?'Sent by ElimuTaifa | Prepare for success':'Sent automatically by ElimuTaifa. Keep passwords, authenticator codes and recovery codes private.')).'</p></td></tr>'
         .'</table></td></tr></table></body></html>';
 }
 

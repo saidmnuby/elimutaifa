@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#031B4E">
+    <title>Dashboard | ElimuTaifa Admin</title>
+    <link rel="icon" type="image/x-icon" href="../assets/img/brand/favicon32px.ico">
+    <link rel="stylesheet" href="/elimutaifa/admin/assets/admin.css?v=1791426708">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a class="admin-brand" href="index.php">
+            <img src="../assets/img/brand/circle_logo.png" alt="">
+            <span><strong>ElimuTaifa</strong><small>Content Manager</small></span>
+        </a>
+        <nav aria-label="Admin navigation">
+                            <a href="index.php" class="active" aria-current="page">Dashboard</a>
+                            <a href="content/">Content</a>
+                            <a href="placements/">Sponsors &amp; Ads</a>
+                            <a href="submissions/">Messages<span class="message-glow-dot" data-message-dot hidden aria-label="Unread messages"></span></a>
+                            <a href="sources.php">Result Pages</a>
+                            <a href="monitoring/">Traffic &amp; Errors</a>
+                            <a href="audit.php">Audit Log</a>
+                            <a href="account.php">Account</a>
+                    </nav>
+        <div class="admin-sidebar-bottom">
+            <a href="../" target="_blank" rel="noopener">Open website ↗</a>
+            <form action="logout.php" method="post">
+                <input type="hidden" name="csrf_token" value="def5ef3be4e4203e1862acb3b850810ecb5f6aa8736b7e4090a7b897f728d6f8">
+                <button type="submit">Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-topbar-user">
+                <button type="button" class="admin-menu-button" id="adminMenuButton" aria-controls="adminSidebar" aria-expanded="false">☰</button>
+                <div><span id="display_name">Sample Admin</span><small>Admin</small></div>
+            </div>
+            <h1 class="admin-topbar-title">Dashboard</h1>
+
+        </header>
+        <div class="admin-message-toolbar" aria-label="Message notifications">
+            <a class="admin-message-icon" data-global-messages data-endpoint="sample-indicator.php" href="submissions/" aria-label="Open messages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg><span class="message-total-badge" data-message-total hidden></span></a>
+        </div>        <main class="admin-content">
+                            <h2>Sample dashboard</h2><p>Preview only: unread message indicator in the header and sidebar.</p>        <div style="height:1800px">Scroll verification with fixture data</div></main>
+    </div>
+</div>
+<script src="/elimutaifa/admin/assets/admin.js"></script>
+<script src="/elimutaifa/admin/assets/message-indicator.js?v=1791426708" defer></script>
+</body>
+</html>
+    

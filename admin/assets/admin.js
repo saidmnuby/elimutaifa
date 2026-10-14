@@ -226,6 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const panelType = panel.dataset.mediaPanel;
             panel.hidden = panelType === 'caption' ? type === 'none' : panelType !== type;
         });
+        const pdfUpload = document.getElementById('media_pdf');
+        if (pdfUpload) pdfUpload.disabled = type !== 'pdf' || Boolean(isExternal);
         if (mediaUpload) mediaUpload.disabled = type !== 'image' || Boolean(isExternal);
         if (imageUrl) imageUrl.disabled = type !== 'image' || Boolean(isExternal);
         if (youtubeUrl) {
@@ -238,6 +240,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (type === 'youtube') refreshYoutubePreview();
     }
 
+    const pdfUpload = document.getElementById('media_pdf');
+    if (pdfUpload) pdfUpload.addEventListener('change', function () {
+        const file = pdfUpload.files[0];
+        document.getElementById('pdfFileStatus').textContent = file ? (file.size > 10485760 ? 'PDF must not exceed 10 MB.' : file.name + ' · ' + (file.size / 1048576).toFixed(1) + ' MB') : 'Existing PDF is kept unless replaced.';
+    });
     if (mediaTypes.length) {
         mediaTypes.forEach(function (input) { input.addEventListener('change', updateMediaFields); });
         if (destinationType) destinationType.addEventListener('change', updateMediaFields);

@@ -38,6 +38,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 play.setAttribute('aria-hidden', 'true'); play.textContent = '\u25b6';
                 visual.appendChild(play);
             }
+        } else if (item.media_type === 'pdf') {
+            visual = document.createElement('a');
+            visual.className = 'announcement-icon';
+            visual.textContent = 'PDF';
+            visual.setAttribute('aria-label', 'Fungua PDF: ' + item.title);
+            setExternalLink(visual, item.href, false);
         } else {
             visual = document.createElement('div');
             visual.className = 'announcement-icon';

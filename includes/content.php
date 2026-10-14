@@ -32,6 +32,7 @@ const ET_CONTENT_MEDIA_TYPES = [
     'none' => 'Hakuna media',
     'image' => 'Picha',
     'youtube' => 'YouTube video',
+    'pdf' => 'PDF Document',
 ];
 
 const ET_CONTENT_IMAGE_MAX_BYTES = 5242880;
@@ -103,7 +104,7 @@ function et_validate_content_input(array $input): array
         $errors['destination_type'] = 'Choose a valid link type.';
     }
     if ($data['media_type'] !== 'none' && $data['destination_type'] === 'external') {
-        $errors['destination_type'] = 'Images and embedded videos need an internal ElimuTaifa article.';
+        $errors['destination_type'] = 'Images, PDF documents and embedded videos need an internal ElimuTaifa article.';
     }
 
     if (strlen($data['media_url']) > 1000) {
@@ -112,6 +113,10 @@ function et_validate_content_input(array $input): array
         $hasPendingUpload = ($input['_has_image_upload'] ?? false) === true;
         if (!$hasPendingUpload && ($data['media_url'] === '' || !et_is_safe_image_url($data['media_url']))) {
             $errors['media_url'] = 'Upload an image or enter its full HTTPS URL.';
+        }
+    } elseif ($data['media_type'] === 'pdf') {
+        if (($input['_has_pdf_upload'] ?? false) !== true && !et_is_managed_content_pdf($data['media_url'])) {
+            $errors['media_url'] = 'Upload a PDF document.';
         }
     } elseif ($data['media_type'] === 'youtube') {
         $videoId = et_youtube_video_id($data['media_url']);
@@ -221,7 +226,7 @@ function et_store_content_image_upload(?array $file): array
 
 function et_delete_managed_content_image(string $path): bool
 {
-    if (!et_is_managed_content_image($path)) {
+    if (!et_is_managed_content_image($path) && !et_is_managed_content_pdf($path)) {
         return true;
     }
     $target = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
@@ -429,4 +434,72 @@ function et_rebuild_sitemap(PDO $database): bool
         return false;
     }
     return true;
+}
+
+
+const ET_CONTENT_PDF_MAX_BYTES = 10485760;
+
+function et_is_managed_content_pdf(string $path): bool
+{
+    return preg_match('#^storage/content-documents/[a-f0-9]{32}\.pdf$#', $path) === 1;
+}
+
+function et_validate_content_pdf_file(string $path, int $size): ?string
+{
+    if ($size <= 0 || $size > ET_CONTENT_PDF_MAX_BYTES || !is_file($path) || filesize($path) !== $size) {
+        return 'PDF isizidi MB 10.';
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+    $header = file_get_contents($path, false, null, 0, 8);
+    $handle = fopen($path, 'rb');
+    if (!$handle) return 'PDF haikuweza kusomwa.';
+    fseek($handle, max(0, $size - 2048));
+    $tail = stream_get_contents($handle);
+    fclose($handle);
+    if ($mime !== 'application/pdf' || !is_string($header) || !preg_match('/^%PDF-[12]\.[0-9]/', $header) || !is_string($tail) || !str_contains($tail, '%%EOF')) {
+        return 'Chagua faili halali la PDF.';
+    }
+    return null;
+}
+
+function et_store_content_pdf_upload(?array $file): array
+{
+    if (!$file || (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return [null, 'PDF haikuweza kupakiwa.'];
+    $path = (string)($file['tmp_name'] ?? '');
+    if (!is_uploaded_file($path)) return [null, 'Upload halali ya PDF inahitajika.'];
+    $error = et_validate_content_pdf_file($path, (int)($file['size'] ?? 0));
+    if ($error !== null) return [null, $error];
+    $directory = dirname(__DIR__) . '/storage/content-documents';
+    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) return [null, 'PDF haikuweza kuhifadhiwa.'];
+    $relative = 'storage/content-documents/' . bin2hex(random_bytes(16)) . '.pdf';
+    if (!move_uploaded_file($path, dirname(__DIR__) . '/' . $relative)) return [null, 'PDF haikuweza kuhifadhiwa.'];
+    return [$relative, null];
+}
+
+function et_content_pdf_url(array $item, string $basePath = '', bool $download = false): string
+{
+    if (($item['media_type'] ?? '') !== 'pdf' || !et_is_managed_content_pdf((string)($item['media_url'] ?? ''))) return '';
+    return rtrim($basePath, '/') . '/announcements/document.php?id=' . (int)($item['id'] ?? 0) . ($download ? '&download=1' : '');
+}
+
+function et_content_pdf_html(array $item, string $basePath = ''): string
+{
+    $url = et_content_pdf_url($item, $basePath);
+    if ($url === '') return '';
+    $e = static fn(string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $path = dirname(__DIR__) . '/' . $item['media_url'];
+    $size = is_file($path) ? number_format(filesize($path) / 1048576, 1) . ' MB' : '';
+    return '<section class="document-card"><div class="document-heading"><strong>PDF Document</strong><span>' . $e($size) . '</span></div><div class="document-preview"><iframe class="document-preview-frame" tabindex="-1" scrolling="no" src="' . $e($url) . '#page=1&view=FitH&toolbar=0&navpanes=0&scrollbar=0" title="' . $e('Preview: ' . $item['title']) . '" loading="lazy"></iframe></div><div class="document-actions"><a href="' . $e($url) . '" target="_blank" rel="noopener">Fungua PDF ↗</a><a class="document-download" href="' . $e(et_content_pdf_url($item, $basePath, true)) . '">Download PDF ↓</a></div><p>Preview isipofunguka kwenye kifaa chako, tumia Fungua PDF au Download PDF.</p></section>';
+}
+
+
+function et_content_document_is_public(array $item, ?string $now = null): bool
+{
+    $now ??= et_utc_now();
+    return ($item['media_type'] ?? '') === 'pdf'
+        && et_is_managed_content_pdf((string)($item['media_url'] ?? ''))
+        && in_array($item['status'] ?? '', ['published', 'scheduled'], true)
+        && ($item['destination_type'] ?? '') === 'internal'
+        && !empty($item['published_at']) && $item['published_at'] <= $now
+        && (empty($item['expires_at']) || $item['expires_at'] > $now);
 }

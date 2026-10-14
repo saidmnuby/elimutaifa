@@ -1,0 +1,415 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Messages - sample preview</title><style>:root {
+    --navy: #031b4e;
+    --green: #058249;
+    --green-dark: #03683a;
+    --ink: #15253b;
+    --muted: #66768b;
+    --line: #dce4ec;
+    --surface: #ffffff;
+    --canvas: #f4f7fa;
+    --danger: #b42318;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.message-channel-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+.message-channel-nav a { padding:16px 20px; border:1px solid #dce4ec; border-radius:12px; text-decoration:none; background:white; color:#031b4e; font-weight:700; }
+.message-channel-nav span { display:block; font-size:12px; font-weight:400; color:#64748b; margin-top:6px; }
+.message-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; margin-bottom:32px; }
+.message-compose,.message-chat { padding:24px; background:white; border:1px solid #dce4ec; border-radius:16px; min-width:0; scroll-margin-top:90px; }
+.message-workspace h2 { font-size:21px; color:#031b4e; margin:8px 0; }
+.message-workspace .message-eyebrow { color:#058249; }
+.message-workspace button:disabled { opacity:.5; cursor:not-allowed; }
+.message-workspace header p { color:#64748b; font-size:13px; line-height:1.6; margin:0 0 20px; }
+.compose-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.compose-footer small { max-width:230px; line-height:1.6; color:#64748b; }
+.message-chat label { display:block; margin-bottom:8px; font-size:13px; font-weight:600; }
+.message-chat select,.message-chat textarea { padding:11px; border-radius:8px; border:1px solid #cbd5e1; background:white; font:inherit; width:100%; box-sizing:border-box; }
+.chat-thread { height:310px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; background:#f4f7fa; border-radius:12px; padding:16px; margin:16px 0; }
+.chat-placeholder { color:#64748b; text-align:center; margin:auto; font-size:13px; line-height:1.7; }
+.chat-bubble { align-self:flex-start; max-width:88%; padding:11px 14px; background:white; border:1px solid #dce4ec; border-radius:12px 12px 12px 2px; overflow-wrap:anywhere; }
+.chat-bubble.mine { align-self:flex-end; background:#e5f6ed; border-color:#c3e6d2; border-radius:12px 12px 2px 12px; }
+.chat-bubble p { white-space:pre-wrap; line-height:1.6; margin:0 0 6px; font-size:13px; }
+.chat-bubble small { color:#64748b; font-size:10px; }
+.chat-compose-row { display:flex; align-items:stretch; gap:10px; }
+.chat-compose-row textarea { min-width:0; resize:vertical; }
+.chat-connection { color:#64748b; font-size:11px; line-height:1.6; }
+.message-email-history { margin-top:22px; padding-top:16px; border-top:1px solid #dce4ec; font-size:12px; }
+.message-email-history summary { cursor:pointer; font-weight:700; color:#031b4e; }
+.message-email-history summary span { float:right; font-weight:400; color:#64748b; }
+.message-email-history > div { display:grid; gap:6px; padding:14px 0; border-bottom:1px solid #eaeff7; overflow-wrap:anywhere; }
+.message-email-history small,.message-email-history p { color:#64748b; line-height:1.6; }
+@media(max-width:1100px) { .message-workspace { grid-template-columns:1fr; } }
+@media(max-width:580px) { .message-channel-nav { grid-template-columns:1fr; } .message-compose,.message-chat { padding:18px; } .compose-footer { align-items:stretch; flex-direction:column; } }
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--canvas); }
+button, input, select, textarea { font: inherit; }
+a { color: inherit; }
+
+.admin-shell { min-height: 100vh; }
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    display: flex;
+    width: 240px;
+    padding: 20px 14px;
+    flex-direction: column;
+    color: #fff;
+    background: var(--navy);
+}
+.admin-brand { display: flex; gap: 11px; align-items: center; padding: 4px 8px 22px; color: #fff; text-decoration: none; }
+.admin-brand img { width: 42px; height: 42px; border-radius: 50%; background: #fff; }
+.admin-brand span { display: grid; }
+.admin-brand strong { font-size: 17px; }
+.admin-brand small { color: #adbed8; font-size: 11px; }
+.admin-sidebar nav { display: grid; gap: 5px; }
+.admin-sidebar nav a, .admin-sidebar-bottom a, .admin-sidebar-bottom button {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 9px;
+    color: #cfdaea;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+}
+.admin-sidebar nav a:hover, .admin-sidebar nav a.active, .admin-sidebar-bottom a:hover, .admin-sidebar-bottom button:hover { color: #fff; background: rgba(255,255,255,.1); }
+.admin-sidebar nav a.active { box-shadow: inset 3px 0 var(--green); }
+.admin-sidebar-bottom { display: grid; gap: 4px; margin-top: auto; }
+.admin-sidebar-bottom form { margin: 0; }
+.admin-main { min-height: 100vh; margin-left: 240px; }
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    min-height: 70px;
+    padding: 12px 28px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,.96);
+}
+.admin-topbar-user { display: flex; flex: 1; gap: 10px; align-items: center; min-width: 0; }
+.admin-topbar-user > div { display: grid; min-width: 0; text-align: left; }
+.admin-topbar-user span { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.admin-topbar-user small { color: var(--muted); }
+.admin-topbar-title { flex-shrink: 0; margin: 0; color: var(--navy); font-size: 18px; font-weight: 900; text-align: right; }
+.admin-menu-button { display: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.admin-content { width: min(1180px, 100%); margin: 0 auto; padding: 28px; }
+.admin-page-heading { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.admin-page-heading h1 { margin: 0; color: var(--navy); font-size: clamp(24px, 3vw, 34px); }
+.admin-page-heading p { margin: 5px 0 0; color: var(--muted); }
+.admin-page-heading > div > p:only-child { margin-top: 0; }
+.admin-button {
+    display: inline-flex;
+    min-height: 42px;
+    padding: 10px 16px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--green);
+    border-radius: 9px;
+    color: #fff;
+    background: var(--green);
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.admin-button:hover { background: var(--green-dark); }
+.admin-button.secondary {color: var(--navy); border-color: var(--line); background: #fff; }
+.admin-button.danger { color: var(--danger); border-color: #f2c7c3; background: #fff; }
+.admin-button.small { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.admin-alert { margin-bottom: 20px; padding: 13px 15px; border: 1px solid #b8dcce; border-radius: 9px; background: #eaf8f1; }
+.admin-alert.error { color: #8a1c13; border-color: #efb9b4; background: #fff0ef; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+.stat-card, .admin-card { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 8px 22px rgba(3,27,78,.045); }
+.stat-card { padding: 18px; }
+.stat-card small { color: var(--muted); font-weight: 700; }
+.stat-card strong { display: block; margin-top: 6px; color: var(--navy); font-size: 30px; }
+.admin-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(280px,.6fr); gap: 18px; align-items: start; }
+.admin-card { padding: 20px; }
+.admin-card h2 { margin: 0 0 16px; color: var(--navy); font-size: 18px; }
+.admin-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.admin-list li { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #edf1f5; }
+.admin-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+.admin-list strong { display: block; }
+.admin-list small { color: var(--muted); }
+.dashboard-grid { align-items: start; }
+.dashboard-recent-card { min-width: 0; }
+.dashboard-recent-list { max-height: 390px; padding-right: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th, .admin-table td { padding: 13px 14px; border-bottom: 1px solid #edf1f5; text-align: left; vertical-align: top; }
+.admin-table th { color: #52647b; background: #f8fafc; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table td small { display: block; margin-top: 3px; color: var(--muted); }
+.table-actions { display: flex; gap: 7px; align-items: center; }
+.table-actions form { display: flex; gap: 7px; margin: 0; align-items: center; }
+.status-badge { display: inline-block; padding: 4px 8px; border-radius: 999px; color: #475569; background: #eef2f6; font-size: 11px; font-weight: 800; }
+.status-published, .status-resolved { color: #046b3c; background: #ddf7e9; }
+.status-scheduled, .status-review { color: #7a5000; background: #fff1c7; }
+.status-archived, .status-spam { color: #758296; background: #eef1f4; }
+.status-new { color: #174c92; background: #e4efff; }
+.admin-form { display: grid; gap: 18px; }
+.form-section { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.form-section h2 { margin: 0 0 16px; color: var(--navy); font-size: 17px; }
+.form-section-intro { margin: -8px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.media-type-picker { margin: 0; padding: 0; border: 0; }
+.media-type-picker legend { margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+.media-choice-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.media-choice { position: relative; display: grid; min-width: 0; min-height: 82px; padding: 13px; grid-template-columns: 38px minmax(0,1fr); gap: 10px; align-items: center; border: 1px solid #d7e0e8; border-radius: 10px; background: #f9fbfc; cursor: pointer; }
+.media-choice:hover { border-color: #9ebbaa; background: #f4faf6; }
+.media-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.media-choice:has(input:focus-visible) { outline: 3px solid rgba(5,130,73,.22); outline-offset: 2px; }
+.media-choice.is-selected { border-color: var(--green); background: #eef9f3; box-shadow: inset 0 0 0 1px var(--green); }
+.media-choice.is-disabled { opacity: .48; cursor: not-allowed; }
+.media-choice-icon { display: grid; width: 38px; height: 38px; place-items: center; color: var(--navy); border-radius: 9px; background: #e7edf3; font-size: 17px; font-weight: 900; }
+.media-choice.is-selected .media-choice-icon { color: #fff; background: var(--green); }
+.media-choice .media-choice-video { color: #fff; background: #d9382f; font-size: 13px; }
+.media-choice > span:last-child { display: grid; min-width: 0; gap: 3px; }
+.media-choice strong { color: var(--navy); font-size: 13px; }
+.media-choice small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.media-panel { margin-top: 15px; padding: 17px; border: 1px solid #dce5ed; border-radius: 11px; background: #f9fbfc; }
+.media-panel[hidden] { display: none; }
+.media-panel-heading { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 15px; }
+.media-panel-heading > div { display: grid; gap: 4px; }
+.media-panel-heading strong { color: var(--navy); font-size: 14px; }
+.media-panel-heading small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.media-image-layout { display: grid; grid-template-columns: minmax(220px,.8fr) minmax(280px,1.2fr); gap: 16px; align-items: stretch; }
+.media-preview { position: relative; display: grid; min-height: 220px; overflow: hidden; align-content: center; justify-items: center; border: 1px dashed #b8c7d5; border-radius: 10px; background: #edf2f6; }
+.media-preview[hidden] { display: none; }
+.media-preview img { display: block; width: 100%; height: 220px; object-fit: contain; background: #e6edf3; }
+.media-preview span { position: absolute; right: 8px; bottom: 8px; left: 8px; padding: 7px 9px; overflow-wrap: anywhere; color: #fff; border-radius: 7px; background: rgba(3,27,78,.82); font-size: 10px; line-height: 1.4; }
+.media-preview.has-error { min-height: 110px; padding: 18px; color: var(--danger); border-color: #e4aaa4; background: #fff5f4; text-align: center; }
+.media-preview.has-error span { position: static; color: var(--danger); background: transparent; font-weight: 750; }
+.media-input-stack { display: grid; align-content: center; gap: 11px; }
+.media-or { display: flex; gap: 10px; align-items: center; color: #8290a1; font-size: 10px; font-weight: 900; }
+.media-or::before, .media-or::after { height: 1px; flex: 1; background: #dce5ed; content: ''; }
+.youtube-link-preview { display: grid; min-height: 86px; margin-top: 13px; padding: 13px; grid-template-columns: 96px minmax(0,1fr) auto; gap: 12px; align-items: center; border: 1px solid #dce5ed; border-radius: 10px; background: #fff; }
+.youtube-preview-visual { position: relative; display: grid; width: 96px; height: 54px; overflow: hidden; place-items: center; border-radius: 8px; background: #718096; }
+.youtube-preview-visual img { width: 100%; height: 100%; object-fit: cover; }
+.youtube-preview-play { position: absolute; display: grid; width: 32px; height: 32px; place-items: center; color: #fff; border-radius: 50%; background: rgba(53,63,75,.9); font-size: 10px; font-style: normal; box-shadow: 0 5px 12px rgba(0,0,0,.2); }
+.youtube-link-preview > span:nth-child(2) { display: grid; min-width: 0; gap: 4px; }
+.youtube-link-preview strong { color: var(--navy); font-size: 13px; }
+.youtube-link-preview small { overflow-wrap: anywhere; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.youtube-link-preview a { color: var(--green-dark); font-size: 11px; font-weight: 850; text-decoration: none; }
+.youtube-link-preview.is-valid { border-color: #a9d7bf; background: #f1faf5; }
+.youtube-link-preview.is-valid .youtube-preview-play { background: #d9382f; }
+.youtube-link-preview.has-error { border-color: #e4aaa4; background: #fff5f4; }
+.media-caption-panel { padding: 0; border: 0; background: transparent; }
+.media-external-note { margin: 14px 0 0; padding: 11px 13px; color: #6c541b; border: 1px solid #ead9a5; border-radius: 8px; background: #fff9e8; font-size: 11px; line-height: 1.5; }
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.form-field { display: grid; gap: 6px; }
+.form-field.full { grid-column: 1 / -1; }
+.form-field label { font-size: 13px; font-weight: 800; }
+.form-field small { color: var(--muted); }
+.form-field input, .form-field select, .form-field textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #cbd6e2;
+    border-radius: 8px;
+    color: var(--ink);
+    background: #fff;
+}
+
+.form-field textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+.form-field textarea.body-editor { min-height: 280px; }
+.placement-editor { max-width: 1040px; }
+.placement-editor .form-section { padding: 18px; }
+.placement-editor .form-section h2 { margin-bottom: 12px; }
+.placement-editor .placement-description textarea { min-height: 84px; }
+.placement-targets { min-width: 0; margin: 0; padding: 12px; border: 1px solid #dce5ed; border-radius: 9px; }
+.placement-targets legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
+.placement-target-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px 12px; }
+.placement-target-grid label { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; font-weight: 700; }
+.placement-target-grid input { flex: 0 0 auto; width: auto; margin: 0; }
+.form-error { color: var(--danger); font-size: 12px; font-weight: 700; }
+.check-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.check-row label { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }
+.form-actions { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 13px 0; background: var(--canvas); }
+.content-danger-zone { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin-top: 18px; padding: 16px 18px; border: 1px solid #efc5c0; border-radius: 10px; background: #fff8f7; }
+.content-danger-zone div { display: grid; gap: 3px; }
+.content-danger-zone strong { color: #9d291e; }
+.content-danger-zone small { color: var(--muted); }
+.empty-state { padding: 32px; color: var(--muted); text-align: center; }
+.message-body { max-width: 580px; white-space: pre-wrap; line-height: 1.55; }
+.compact-filter { display: flex; gap: 12px; align-items: end; margin-bottom: 16px; }
+.compact-filter .form-field { min-width: 220px; }
+.message-action-form { display: grid; min-width: 190px; gap: 8px; }
+.message-action-form select, .message-action-form textarea { width: 100%; padding: 8px; border: 1px solid #cbd6e2; border-radius: 7px; }
+.note-editor { border: 1px solid #dce5ed; border-radius: 7px; background: #f8fafc; }
+.note-editor summary { padding: 8px; color: #52647b; cursor: pointer; font-size: 12px; font-weight: 800; }
+.note-editor textarea { min-height: 90px; border: 0; border-top: 1px solid #dce5ed; border-radius: 0 0 7px 7px; resize: vertical; }
+.admin-pagination { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 18px; }
+.admin-pagination a, .admin-pagination span { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-decoration: none; }
+.admin-pagination span { color: var(--muted); }
+.admin-pagination a:hover { border-color: #9eb0c1; background: #f5f8fa; }
+.admin-pagination .page-number { display: inline-flex; min-width: 38px; justify-content: center; }
+.admin-pagination .is-current { border-color: var(--navy); color: #fff; background: var(--navy); font-weight: 900; }
+.admin-pagination .is-disabled { color: #9aa8b6; background: #f4f6f8; cursor: not-allowed; }
+.monitoring-summary-grid { align-items: stretch; }
+.monitoring-summary-grid > .admin-card { display: flex; overflow: hidden; min-width: 0; height: 420px; flex-direction: column; }
+.traffic-card-heading, .top-pages-heading { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+.traffic-card-heading h2, .top-pages-heading h2 { margin-bottom: 3px; }
+.traffic-card-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+.top-pages-heading small { color: var(--muted); font-weight: 800; }
+.traffic-legend { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 14px; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.traffic-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.traffic-legend i { width: 18px; height: 7px; border-radius: 999px; }
+.traffic-legend .legend-views { background: var(--green); }
+.traffic-legend .legend-visitors { background: #2f71c1; }
+.monitoring-summary-grid > .admin-card > .empty-state { display: grid; flex: 1; place-items: center; }
+.traffic-chart { flex: 1; min-height: 0; margin-top: 14px; padding: 8px 6px 2px; border: 1px solid #edf1f5; border-radius: 10px; background: linear-gradient(180deg,#fbfdfc 0%,#fff 100%); }
+.traffic-graph { display: block; width: 100%; height: 100%; min-height: 285px; overflow: visible; }
+.traffic-grid-line { stroke: #dfe7ee; stroke-width: 1; stroke-dasharray: 5 6; }
+.traffic-axis-label { fill: #68798d; font-family: inherit; font-size: 12px; font-weight: 700; }
+.traffic-area { fill: url(#views-area-gradient); }
+.traffic-series { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; vector-effect: non-scaling-stroke; }
+.traffic-series-views { stroke: var(--green); }
+.traffic-series-visitors { stroke: #2f71c1; }
+.traffic-point { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; transition: r .15s ease; }
+.traffic-point:hover { r: 7; }
+.traffic-point-views { fill: var(--green); }
+.traffic-point-visitors { fill: #2f71c1; }
+.monitoring-top-pages .admin-list { min-height: 0; margin-top: 13px; padding-right: 7px; overflow-y: auto; scrollbar-gutter: stable;scrollbar-width: none; }
+.path-text { display: block; max-width: 360px; overflow-wrap: anywhere; }
+.severity-badge { display: inline-block; margin: 0 8px 5px 0; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 900; }
+.severity-info { color: #174c92; background: #e4efff; }
+.severity-warning { color: #7a5000; background: #fff1c7; }
+.severity-error { color: #9d291e; background: #ffe5e2; }
+.severity-critical { color: #fff; background: #9d1c12; }
+
+.login-page { display: grid; min-height: 100vh; padding: 22px; place-items: center; background: radial-gradient(circle at top right,#e2f6eb,transparent 35%), var(--canvas); }
+.login-card { width: min(430px,100%); padding: 30px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 22px 60px rgba(3,27,78,.12); }
+.login-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+.login-brand img { width: 52px; height: 52px; border-radius: 50%; }
+.login-brand span { display: grid; }
+.login-card h1 { margin: 0 0 6px; color: var(--navy); }
+.login-card > p { margin: 0 0 20px; color: var(--muted); }
+.login-card .admin-form { gap: 14px; }
+.login-card .admin-button { width: 100%; }
+.login-help { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+@media (max-width: 850px) {
+    .admin-sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+    .admin-sidebar.open { transform: translateX(0); box-shadow: 18px 0 45px rgba(0,0,0,.2); }
+    .admin-main { margin-left: 0; }
+    .admin-menu-button { display: inline-block; }
+    .admin-topbar { padding-inline: 18px; }
+    .admin-content { padding: 20px 16px; }
+    .stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-grid { grid-template-columns: 1fr; }
+    .monitoring-summary-grid > .admin-card { height: auto; }
+    .traffic-chart { height: 320px; flex: none; }
+    .monitoring-top-pages .admin-list { max-height: 420px; }
+    .media-image-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 580px) {
+    .admin-page-heading { align-items: flex-start; flex-direction: column; }
+    .stat-grid, .form-grid { grid-template-columns: 1fr; }
+    .form-field.full { grid-column: auto; }
+    .placement-target-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-table th:nth-child(3), .admin-table td:nth-child(3) { display: none; }
+    .media-choice-grid { grid-template-columns: 1fr; }
+    .media-choice { min-height: 68px; }
+    .youtube-link-preview { grid-template-columns: 80px minmax(0,1fr); }
+    .youtube-preview-visual { width: 80px; height: 50px; }
+    .youtube-link-preview a { grid-column: 2; }
+}
+/* Community Desk inbox */
+.message-intro { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px; border-radius:18px; background:#031b4e; color:#fff; margin-bottom:22px; }
+.message-eyebrow { color:#91e9ba; font-size:11px; font-weight:700; letter-spacing:2px; }
+.message-intro h2 { margin:10px 0; font-size:27px; color:#fff; }
+.message-intro p { color:#c5d4ec; margin:0; line-height:1.6; }
+.message-intro-note { flex:0 0 240px; display:grid; gap:8px; padding:18px; border:1px solid #42618e; border-radius:12px; font-size:13px; }
+.message-intro-note span { color:#c5d4ec; line-height:1.5; }
+.message-intro-note a { color:#91e9ba; }
+.message-status-tabs { display:flex; gap:9px; flex-wrap:wrap; margin:0 0 24px; }
+.message-status-tabs a { display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid #d9e3ef; border-radius:30px; background:#fff; color:#475569; text-decoration:none; font-size:13px; }
+.message-status-tabs a.selected { background:#058249; border-color:#058249; color:#fff; }
+.message-status-tabs span { padding:2px 7px; border-radius:20px; background:#eaeff7; color:#031b4e; font-weight:700; }
+.message-inbox { display:grid; gap:16px; }
+.message-card { display:grid; grid-template-columns:minmax(0,1fr) 255px; border:1px solid #d9e3ef; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 4px 18px #031b4e05; }
+.message-card-content { padding:24px; min-width:0; }
+.message-card-heading { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.message-avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; color:#058249; background:#eaf7ef; font-weight:700; font-size:20px; }
+.message-card-heading h3 { margin:0 0 5px; font-size:16px; color:#031b4e; }
+.message-card-heading p { margin:0; font-size:11px; color:#64748b; overflow-wrap:anywhere; }
+.message-card-heading .status-badge { margin-left:auto; }
+.message-card .message-body { margin:22px 0; max-height:none; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; font-size:14px; }
+.message-contact { display:flex; gap:12px; flex-wrap:wrap; border-top:1px solid #eaeff7; padding-top:14px; font-size:12px; overflow-wrap:anywhere; }
+.message-contact span { color:#64748b; }
+.message-card-actions { display:grid; align-content:start; gap:9px; padding:24px; background:#f7f9fc; border-left:1px solid #eaeff7; }
+.message-card-actions label { font-size:12px; font-weight:700; color:#475569; }
+.message-card-actions select,.message-card-actions textarea { width:100%; min-width:0; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:white; font:inherit; font-size:13px; box-sizing:border-box; }
+.message-card-actions textarea { resize:vertical; }
+.message-empty { padding:48px 24px; text-align:center; border:1px dashed #cbd5e1; border-radius:16px; background:#fff; color:#475569; }
+@media(max-width:1000px) { .message-intro { align-items:stretch; flex-direction:column; } .message-intro-note { flex:auto; } .message-card { grid-template-columns:1fr; } .message-card-actions { border-left:0; border-top:1px solid #eaeff7; } }
+@media(max-width:580px) { .message-intro,.message-card-content,.message-card-actions { padding:18px; } .message-intro h2 { font-size:23px; } .message-card-heading .status-badge { margin-left:0; } }
+@media(max-width:580px) { .admin-access-table th:nth-child(3),.admin-access-table td:nth-child(3) { display:table-cell; } }
+/* Contact-first messaging workspace */
+.message-workspace{grid-template-columns:1fr}.message-chat{min-width:0}.conversation-layout,.community-conversations{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;border:1px solid #dce5ee;border-radius:16px;overflow:hidden;background:#fff}.conversation-directory{padding:16px;background:#f6f8fc;border-right:1px solid #dce5ee;min-width:0}.conversation-directory>label{display:block;font-weight:700;margin-bottom:10px}.conversation-directory input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #dce5ee;border-radius:10px;margin-bottom:12px}.contact-list{max-height:540px;overflow:auto}.contact-person{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;background:transparent;padding:13px 9px;border-radius:12px;cursor:pointer;color:#142b48}.contact-person:hover,.contact-person.selected{background:#e2f2eb}.contact-person>span:nth-child(2){flex:1;min-width:0}.contact-person strong,.contact-person small,.contact-person em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.contact-person small,.contact-person em{font-size:12px;margin-top:5px;color:#607089;font-style:normal}.contact-avatar{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;border-radius:50%;background:#d9e8f7;font-weight:800}.contact-person b{background:#087a4d;color:white;border-radius:20px;padding:3px 7px;font-size:11px}.conversation-main{padding:18px;min-width:0}.conversation-heading{font-weight:800;padding:0 0 16px;border-bottom:1px solid #edf1f6}.message-emoji{display:flex;flex-wrap:wrap;gap:5px;padding:10px 0}.message-emoji button{background:#f3f6fa;border:1px solid #e1e8f0;border-radius:9px;padding:7px 10px;font-size:19px;cursor:pointer}.message-new-pop{position:sticky;top:12px;z-index:30;background:#102b50;color:white;box-shadow:0 8px 24px #102b5030;padding:13px 18px;border-radius:13px;margin-bottom:16px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}.message-new-pop a{color:#d1f7e1;font-size:13px}.community-conversations .message-inbox{padding:18px;min-width:0}.community-conversations .message-card{grid-template-columns:1fr}.community-conversations .message-card-actions{border-left:0;border-top:1px solid #e1e8f0}.community-conversations .message-inbox:has([data-contribution-thread]):not(:has([data-contribution-thread]:not([hidden])))::before{content:'Choose a contributor to review their message and workflow.';display:block;padding:60px 20px;text-align:center;color:#607089}[hidden]{display:none!important}@media(max-width:720px){.conversation-layout,.community-conversations{grid-template-columns:1fr}.conversation-directory{border-right:0;border-bottom:1px solid #dce5ee}.contact-list{max-height:230px}.conversation-main,.community-conversations .message-inbox{padding:12px}.message-new-pop{top:4px}.chat-thread{height:320px}}
+.admin-message-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:42px;height:42px;border-radius:12px;background:#edf4fa;color:#133355;text-decoration:none}.message-glow-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16dc75;margin-left:10px;box-shadow:0 0 8px #13cd70;animation:message-glow 1.8s ease-in-out infinite}.admin-message-icon .message-glow-dot{position:absolute;right:6px;top:5px;margin:0;border:2px solid #fff}.message-channel-nav a.selected{background:#e2f2eb;border-color:#0a8657;color:#086744}.conversation-layout:not(:has([data-conversation-main]:not([hidden]))){grid-template-columns:1fr}.conversation-layout:not(:has([data-conversation-main]:not([hidden]))) .conversation-directory{border-right:0}.message-workspace:has([data-message-panel="team"][hidden]):has([data-message-panel="compose"][hidden]){display:none}@keyframes message-glow{50%{box-shadow:0 0 4px 3px #16dc7540,0 0 12px #16dc75}}@media(prefers-reduced-motion:reduce){.message-glow-dot{animation:none}}
+/* Keep message notifications in their own row, clear of the header. */
+.admin-message-toolbar{display:flex;justify-content:flex-end;align-items:center;padding:8px 28px;background:#f5f8fc;border-bottom:1px solid #e3eaf2}.admin-message-icon.has-unread{animation:message-icon-blink 1.6s ease-in-out infinite}.message-glow-dot{animation:message-dot-blink 1.6s ease-in-out infinite}@keyframes message-icon-blink{0%,100%{background:#edf4fa;box-shadow:0 0 0 0 #16dc7500}50%{background:#dcfce7;box-shadow:0 0 0 4px #16dc752b}}@keyframes message-dot-blink{0%,100%{opacity:1;box-shadow:0 0 8px #13cd70}50%{opacity:.25;box-shadow:none}}@media(max-width:700px){.admin-message-toolbar{padding:8px 18px}}@media(prefers-reduced-motion:reduce){.admin-message-icon.has-unread,.message-glow-dot{animation:none}}
+/* The message counter stays directly below the sticky header on scroll. */
+.admin-message-toolbar{position:sticky;top:var(--admin-header-height,70px);z-index:29}.admin-message-icon,.admin-message-icon.has-unread{animation:none!important}.message-total-badge{position:absolute;top:0;right:-5px;min-width:19px;padding:2px 5px;border-radius:12px;background:#078347;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;text-align:center}.channel-unread-count{display:inline-block;min-width:20px;padding:2px 6px;margin-left:8px;border-radius:12px;background:#087a4d;color:#fff;font-size:12px}
+.message-list-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}.message-send-spinner{display:inline-block;width:14px;height:14px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:message-send-spin .8s linear infinite;margin-right:7px}@keyframes message-send-spin{to{transform:rotate(360deg)}}[data-email-compose][aria-busy=true]{opacity:.85}[data-draft-status]{font-size:12px;color:#63768c}
+.admin-button.is-sending::before{content:'';display:inline-block;width:12px;height:12px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:message-send-spin .8s linear infinite;margin-right:7px}
+.message-delete-form{padding:12px 20px;border-top:1px solid #e4eaf0;display:flex;gap:12px;align-items:center}.message-delete-form small{color:#66788e}.chat-delete-button{border:0;background:transparent;color:#a42839;font-size:11px;padding:5px;cursor:pointer}
+</style></head><body><main style="max-width:1150px;margin:0 auto;padding:24px"><section class="message-intro"><div><span class="message-eyebrow">COMMUNITY DESK</span><h2>Every message deserves attention.</h2><p>Review contributions, organise requests and keep your team notes in one place.</p></div><div class="message-intro-note"><strong>Contribution alerts</strong><span>Verify your email in Account to receive alerts.</span><a href="../account.php">Manage account email</a></div></section>
+<nav class="message-channel-nav" aria-label="Messaging channels"><a href="#team-chat">Team chat <b class="channel-unread-count" data-channel-count="team" hidden></b><span>Owners &amp; admins by ID</span></a><a href="#community-inbox">Community inbox <b class="channel-unread-count" data-channel-count="contribution" hidden></b><span>Review incoming messages</span></a></nav>
+
+<div class="message-workspace">
+<section class="message-compose" id="email-compose" data-message-panel="compose" hidden>
+    <header><span class="message-eyebrow">EMAIL</span><h2>Start a conversation</h2><p>Send a branded email using the shared ElimuTaifa sender.</p></header>
+    <form action="#" onsubmit="return false" method="post" class="admin-form" data-email-compose data-draft-owner="1">
+        <input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="nonce" value="551368107c3a28ad8a7275c018eee24e">
+        <div class="form-field"><label for="education-guide">Message type · level, year and selection round</label><select id="education-guide" name="education_guide"><option value="">Write your own message</option></select><small>Published years/cycles only. The email includes instructions and a button to the selected page.</small></div>
+        <div class="form-field"><label for="compose-audience">Recipients</label><select id="compose-audience" name="audience"><option value="single">One person</option><option value="all-community">All community contributors</option></select></div><div class="form-field" data-single-recipient><label for="compose-to">To</label><input id="compose-to" name="to" type="email" required maxlength="254" placeholder="recipient@example.com" autocomplete="off"></div>
+        <div class="form-field"><label for="compose-subject">Subject</label><input id="compose-subject" name="subject" required maxlength="160" placeholder="What is your message about?"></div>
+        <div class="form-field"><label for="compose-body">Message</label><textarea id="compose-body" name="body" required maxlength="5000" rows="5" placeholder="Write your message here..."></textarea></div>
+        <div class="message-emoji" data-emoji-target="compose-body" aria-label="Email emoji choices"></div>
+        <p data-draft-status role="status">Draft saves in this browser tab.</p><div class="compose-footer"><small>Sent from the system email. All sends a separate email to each contributor.</small><button class="admin-button" type="submit"><span data-send-spinner class="message-send-spinner" hidden aria-hidden="true"></span><span data-send-label>Send email</span></button></div>
+    </form>
+    <details class="message-email-history" open><summary>Your sent emails <span>0 recent</span></summary>
+    <p>No emails composed yet. Queued messages will appear here.</p>        <p>Sent means the provider accepted the email; inbox placement is not guaranteed. Refresh this page to update delivery status.</p></details>
+</section>
+<section class="message-chat" id="team-chat" data-message-panel="team" data-team-chat data-user-id="1" data-owner="1" data-endpoint="sample-chat.php">
+    <header><span class="message-eyebrow">TEAM CHAT</span><h2>Connect with your team</h2><p>Your account ID: <strong>#1</strong>. Conversations are visible only to their two participants.</p></header>
+    <div class="conversation-layout"><aside class="conversation-directory"><div class="message-list-tools"><button type="button" class="admin-button secondary small" data-team-all>All</button><button type="button" class="admin-button small" data-team-new>New</button></div><label for="contact-search">Find a person or ID</label><input id="contact-search" type="search" data-contact-search placeholder="Search contacts..."><div class="contact-list" data-team-contacts aria-label="Team contacts"><button type="button" class="contact-person" data-team-id="all"><span class="contact-avatar">All</span><span><strong>All team members</strong><small>All eligible owners and admins</small></span></button><button type="button" class="contact-person" data-team-id="2"><span class="contact-avatar">S</span><span><strong>Sample Admin</strong><small>Admin #2</small><em data-contact-preview>Start a conversation</em></span><b data-contact-unread hidden></b></button></div></aside><div class="conversation-main" data-conversation-main hidden>
+    <select id="chat-peer" data-chat-peer hidden aria-label="Selected team member"><option value="">Select a team member</option><option value="all">All team members</option><option value="2">Sample Admin · Admin #2</option></select>
+    <div class="conversation-heading" data-conversation-heading>Select a person to start</div>
+    <div class="chat-thread" data-chat-thread role="log" aria-label="Conversation" aria-live="polite"><p class="chat-placeholder">Choose a team member to open your conversation.</p></div>
+    <form data-chat-form><input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="nonce" value="1e6bb2eff11728e11b660981dfe49cc1"><label for="chat-body">Your message</label><div class="chat-compose-row"><textarea id="chat-body" name="body" rows="2" maxlength="2000" required placeholder="Write a team message..." disabled></textarea><button class="admin-button" type="submit" disabled>Send</button></div></form>
+    <div class="message-emoji" data-emoji-target="chat-body" aria-label="Chat emoji choices"></div></div></div>
+    <p class="chat-connection" data-chat-status role="status">Updates every 4 seconds while this page is open. Latest 100 messages per conversation.</p>
+</section>
+</div>
+<script src="/elimutaifa/admin/assets/team-messages.js?v=1791456948" defer></script>
+
+<section id="community-panel" data-message-panel="community" hidden>
+<nav class="message-status-tabs" aria-label="Message status">
+<a href="?status=unread#community-inbox">Unread<span data-community-unread-total>2</span></a><a href="?status=all#community-inbox">All messages<span>2</span></a><a href="?status=new#community-inbox" class="selected" aria-current="page">New<span>1</span></a><a href="?status=review#community-inbox">In review<span>1</span></a><a href="?status=resolved#community-inbox">Resolved<span>0</span></a><a href="?status=spam#community-inbox">Spam<span>0</span></a><a href="?status=archived#community-inbox">Archived<span>0</span></a></nav>
+<div class="admin-page-heading"><div><h2>New</h2><p>2 messages · Page 1 of 1. Internal notes are visible only to your authorised team.</p></div><a class="admin-button secondary small" href="../users/">Manage admin access</a></div>
+<div class="community-conversations"><aside class="conversation-directory"><div class="message-list-tools"><button type="button" class="admin-button secondary small" data-community-all>All</button><button type="button" class="admin-button small" data-community-new>New</button></div><label for="contributor-search">Contributors</label><input id="contributor-search" type="search" data-contributor-search placeholder="Search name, contact or ID..."><div class="contact-list"><button type="button" class="contact-person" data-contribution-id="101"><span class="contact-avatar">P</span><span><strong>Parent</strong><small>parent@example.com · #101</small><em>Thank you for making education information easier to find. Could you a</em></span><b data-contact-unread hidden></b></button><button type="button" class="contact-person" data-contribution-id="102"><span class="contact-avatar">T</span><span><strong>Teacher</strong><small>No contact supplied · #102</small><em>Where can schools find the latest verified announcements?</em></span><b data-contact-unread hidden></b></button></div></aside><div class="message-inbox" data-community-threads>
+<article class="message-card" data-contribution-thread="101" hidden>
+    <div class="message-card-content"><header class="message-card-heading"><span class="message-avatar" aria-hidden="true">P</span><div><h3>Parent</h3><p>Contribution · #101 · 2026-10-08 08:00:00 EAT</p></div><span class="status-badge status-new">New</span></header>
+    <div class="message-body">Thank you for making education information easier to find. Could you add a short guide explaining how to browse selection results?</div>
+    <div class="message-contact"><span>Contact</span><strong>parent@example.com</strong><a href="#email-compose" data-compose-to="parent@example.com" data-compose-subject="Re: Community Desk message #101">Reply</a></div></div>
+    <form action="#" onsubmit="return false" method="post" class="message-card-actions"><input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="id" value="101"><input type="hidden" name="return_status" value="new"><input type="hidden" name="return_page" value="1">
+    <label for="message-status-101">Workflow status</label><select id="message-status-101" name="status"><option value="new" selected>New</option><option value="review">In review</option><option value="resolved">Resolved</option><option value="spam">Spam</option><option value="archived">Archived</option></select>
+    <label for="message-note-101">Team note</label><textarea id="message-note-101" name="admin_note" maxlength="1000" rows="3" placeholder="Add a private note for your team"></textarea><button class="admin-button small" type="submit">Save changes</button></form>
+<form action="delete.php" method="post" class="message-delete-form"><input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="id" value="101"><button type="submit" class="admin-button secondary small">Delete message</button><small>Moves to Deleted; owner can restore it.</small></form></article><article class="message-card" data-contribution-thread="102" hidden>
+    <div class="message-card-content"><header class="message-card-heading"><span class="message-avatar" aria-hidden="true">T</span><div><h3>Teacher</h3><p>Question · #102 · 2026-10-08 07:30:00 EAT</p></div><span class="status-badge status-review">In review</span></header>
+    <div class="message-body">Where can schools find the latest verified announcements?</div>
+    </div>
+    <form action="#" onsubmit="return false" method="post" class="message-card-actions"><input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="id" value="102"><input type="hidden" name="return_status" value="new"><input type="hidden" name="return_page" value="1">
+    <label for="message-status-102">Workflow status</label><select id="message-status-102" name="status"><option value="new">New</option><option value="review" selected>In review</option><option value="resolved">Resolved</option><option value="spam">Spam</option><option value="archived">Archived</option></select>
+    <label for="message-note-102">Team note</label><textarea id="message-note-102" name="admin_note" maxlength="1000" rows="3" placeholder="Add a private note for your team">Check the original source before responding.</textarea><button class="admin-button small" type="submit">Save changes</button></form>
+<form action="delete.php" method="post" class="message-delete-form"><input type="hidden" name="csrf_token" value="d18a6cdedd6f6cdb177d300cf4188cff05ad99cadf9324e527283e4bc8681c8f"><input type="hidden" name="id" value="102"><button type="submit" class="admin-button secondary small">Delete message</button><small>Moves to Deleted; owner can restore it.</small></form></article></div></div>
+</section>
+</main></body></html>

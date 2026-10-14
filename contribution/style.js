@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (!form.reportValidity()) return;
+
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
         const payload = Object.fromEntries(new FormData(form).entries());
@@ -51,6 +52,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (thanks) {
                     form.hidden = true; thanks.hidden = false;
                     document.getElementById('thanks-email').hidden = !data.thank_you_queued;
+                    const subscription = document.getElementById('thanks-subscription');
+                    subscription.hidden = !data.subscription_status;
+                    subscription.textContent = data.subscription_status==='active' ? 'Email yako imehifadhiwa. Utapata taarifa mpya za matokeo na selection moja kwa moja.' : data.subscription_status==='unsubscribed' ? 'Ujumbe umehifadhiwa. Chaguo lako la kuacha kupokea taarifa za email limeendelea kuheshimiwa.' : 'Ujumbe wako umehifadhiwa, lakini huduma ya taarifa za email haijakamilika kwa sasa.';
                     thanks.focus();
                 }
             })

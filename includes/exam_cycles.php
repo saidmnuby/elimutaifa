@@ -231,4 +231,7 @@ function et_exam_store(PDO $database, array $cycle, ?string $expected, int $owne
         $database->prepare('INSERT INTO audit_logs(admin_user_id,action,entity_type,details,created_at) VALUES(?,?,?,?,?)')->execute([$ownerId,$action,'exam_cycle',$key . ' / ' . $cycle['status'] . ' / revision ' . $cycle['revision'] . ' / ' . $cycle['base_url'],et_utc_now()]);
         $database->commit();
     } catch (Throwable $e) { if ($database->inTransaction()) $database->rollBack(); throw $e; }
+    if($cycle['status']==='published') {
+        require_once __DIR__.'/public_alerts.php'; et_public_alert_try_run($database);
+    }
 }

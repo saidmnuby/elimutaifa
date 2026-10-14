@@ -29,6 +29,8 @@
 
     <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
+    <link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20261012.4">
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
 </head>
 <body class="education-page level-schools" data-exam="sfna">
 
@@ -118,10 +120,10 @@
 
         <div data-et-placement-slot="top" data-et-placement-page="sfna-schools" hidden></div>
         <main class="content-container">
-            <div class="grid-layout-results">
+            <div class="grid-layout-results secondary-school-grid">
                 
-                <div class="school-context-column">
-                    <section class="intro-card">
+                <div class="school-context-column secondary-school-context-column">
+                    <section class="intro-card secondary-school-context">
                         <div class="badge-fast">
                             <i class="fa-solid fa-bolt"></i> SFNA Examination Results
                         </div>
@@ -131,7 +133,7 @@
                             <?php echo htmlspecialchars(ucwords((string)$regiontz), ENT_QUOTES, 'UTF-8'); ?>
                         </h3>
                     </section>
-                    <section class="school-history" aria-labelledby="recent-schools-title">
+                    <section class="school-history secondary-school-history" aria-labelledby="recent-schools-title">
                         <h4 id="recent-schools-title"><i class="fa-solid fa-clock-rotate-left"></i>zimetefutwa hivi karibuni</i></h4>
                         <div class="recent-schools" id="recentSchools">
                             <p class="recent-schools-empty">Hakuna shule iliyochaguliwa bado.</p>
@@ -139,12 +141,12 @@
                     </section>
                 </div>
 
-                <div class="right-column-results">
-                    <section class="school-search" role="search" aria-labelledby="school-search-label">
-                        <label id="school-search-label" for="schoolSearch">Tafuta jina la shule</label>
+                <div class="right-column-results secondary-school-results">
+                    <section class="school-search secondary-directory-filter" role="search" aria-labelledby="school-search-label">
+                        <label id="school-search-label" for="schoolSearch">Tafuta shule</label>
                         <div class="school-search-control">
                             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input id="schoolSearch" type="search" placeholder="Anza kuandika jina la shule..." autocomplete="off" spellcheck="false" aria-controls="schoolList" aria-describedby="schoolSearchSummary">
+                            <input id="schoolSearch" class="form-input" type="search" placeholder="Anza kuandika jina la shule..." autocomplete="off" spellcheck="false" aria-controls="schoolList" aria-describedby="schoolSearchSummary">
                         </div>
                         <p class="school-search-summary" id="schoolSearchSummary" aria-live="polite"></p>
                     </section>
@@ -176,7 +178,7 @@
             </div>
         </main><div data-et-placement-slot="bottom" data-et-placement-page="sfna-schools" hidden></div>
 
-        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="sfna-schools" hidden></div>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> TechwareTz</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="sfna-schools" hidden></div>
     </div>
 
     <script>

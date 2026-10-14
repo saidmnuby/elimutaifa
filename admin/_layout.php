@@ -30,6 +30,7 @@ function et_admin_header(string $title, array $user, string $active = 'dashboard
         'audit' => ['Audit Log', $base . 'audit.php'],
         'account' => ['Account', $base . 'account.php'],
     ];
+    if (!et_contribution_access(et_db(),(int)$user['id'])) unset($navItems['submissions']);
     if (($user['role'] ?? '') === 'owner') {
         if (et_email_system_access(et_db(),(int)$user['id'])) {
             $navItems['notifications'] = ['Notifications', $base . 'notifications.php'];
@@ -46,7 +47,7 @@ function et_admin_header(string $title, array $user, string $active = 'dashboard
     <meta name="theme-color" content="#031B4E">
     <title><?= et_e($title) ?> | ElimuTaifa Admin</title>
     <link rel="icon" type="image/x-icon" href="<?= et_e($base) ?>../assets/img/brand/favicon32px.ico">
-    <link rel="stylesheet" href="<?= et_e($base) ?>assets/admin.css">
+    <link rel="stylesheet" href="<?= et_e($base) ?>assets/admin.css?v=<?= (int)filemtime(__DIR__.'/assets/admin.css') ?>">
 </head>
 <body>
 <div class="admin-shell">
@@ -57,7 +58,7 @@ function et_admin_header(string $title, array $user, string $active = 'dashboard
         </a>
         <nav aria-label="Admin navigation">
             <?php foreach ($navItems as $key => [$label, $href]): ?>
-                <a href="<?= et_e($href) ?>"<?= $active === $key ? ' class="active" aria-current="page"' : '' ?>><?= et_e($label) ?></a>
+                <a href="<?= et_e($href) ?>"<?= $active === $key ? ' class="active" aria-current="page"' : '' ?>><?= et_e($label) ?><?php if($key==='submissions'): ?><span class="message-glow-dot" data-message-dot hidden aria-label="Unread messages"></span><?php endif; ?></a>
             <?php endforeach; ?>
         </nav>
         <div class="admin-sidebar-bottom">
@@ -75,7 +76,11 @@ function et_admin_header(string $title, array $user, string $active = 'dashboard
                 <div><span id="display_name"><?= et_e($user['display_name']) ?></span><small><?= et_e(ucfirst((string) ($user['role'] ?? 'admin'))) ?></small></div>
             </div>
             <h1 class="admin-topbar-title"><?= et_e($title) ?></h1>
+
         </header>
+        <?php if(isset($navItems['submissions'])): ?><div class="admin-message-toolbar" aria-label="Message notifications">
+            <a class="admin-message-icon" data-global-messages data-endpoint="<?= et_e($base) ?>submissions/chat.php?action=contacts" href="<?= et_e($base) ?>submissions/" aria-label="Open messages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4Z"/><path d="M8 8h8M8 12h5"/></svg><span class="message-total-badge" data-message-total hidden></span></a>
+        </div><?php endif; ?>
         <main class="admin-content">
             <?php if ($user['role'] === 'owner' && et_local_development_access() && !et_mfa_state((int) $user['id'])): ?>
                 <div class="admin-alert" role="status">Local development: the owner can set up 2FA later. A password is still required. The live site requires 2FA.</div>
@@ -93,7 +98,8 @@ function et_admin_footer(): void
         </main>
     </div>
 </div>
-<script src="<?= et_e($base) ?>assets/admin.js"></script>
+<script src="<?= et_e($base) ?>assets/admin.js?v=<?= (int)filemtime(__DIR__ . '/assets/admin.js') ?>"></script>
+<script src="<?= et_e($base) ?>assets/message-indicator.js?v=<?= (int)filemtime(__DIR__.'/assets/message-indicator.js') ?>" defer></script>
 </body>
 </html>
     <?php

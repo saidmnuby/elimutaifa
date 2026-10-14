@@ -1,0 +1,42 @@
+[
+  {
+    "relative": "includes/google-auth.php",
+    "targetHash": "99B95D905552FB39C31BDA8B8FC7912E4A887D518FD577A93892037C70E48C65"
+  },
+  {
+    "relative": "google-auth.php",
+    "targetHash": "05E57AE65FB0C9DF13633C364ED916E7F99C9522FEC906F903FA9C464F31FAAF"
+  },
+  {
+    "relative": "includes/backend.php",
+    "targetHash": "04455E477887D258C2A4BB6E9BCE21AE327C4DA70D769418191F70E638532848"
+  },
+  {
+    "relative": "auth.php",
+    "targetHash": "DAB09A4A3EDBE71A177E6A8ECF6F421AB7FEA9991FC1074B2735038CD8273125"
+  },
+  {
+    "relative": "account.php",
+    "targetHash": "B41CBBFC708B22BB51336AF9D409E86F1BAFD9856BF5B5BF577EE0166B48F77D"
+  },
+  {
+    "relative": "assets/account.js",
+    "targetHash": "EED0AD41D91D51337910233C0AA3FECD692C3B1FC3C4744AA3115DF266480A27"
+  },
+  {
+    "relative": "assets/account.css",
+    "targetHash": "3DA16C663B28D43018501E84037C493237404B53E2A201B64CD01B13943A9C2A"
+  },
+  {
+    "relative": "tests/google-auth.php",
+    "targetHash": "49417C2EE96ED38512358E4266FE9EAFDA2DD6B225480F937094EEC08AAF9ED3"
+  },
+  {
+    "relative": "README.md",
+    "targetHash": "557ED9D14BA11F5EFF47AA562A88D3EDE72BE402C0E62EE853B18A41175C57DD"
+  },
+  {
+    "relative": "SETUP.md",
+    "targetHash": "5EF68A81734B3E59FE299EBDE8D8F14130BBE81307E3E4F3635A5AAC53A3F27B"
+  }
+]

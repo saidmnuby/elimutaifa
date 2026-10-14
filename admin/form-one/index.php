@@ -86,7 +86,10 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                     et_flash('success',$changed?'Cycle saved as '.$data['status'].'. Check the source before publishing.':'Cycle saved.');
                 }
             }else throw new RuntimeException('Invalid action.');
-            if(!$errors) et_redirect('sources.php?section='.$cycleModule.'&id='.$id);
+            if(!$errors) {
+                require_once dirname(__DIR__,2).'/includes/public_alerts.php'; et_public_alert_try_run($database);
+                et_redirect('sources.php?section='.$cycleModule.'&id='.$id);
+            }
         }catch(Throwable $error){
             if($database->inTransaction()) $database->rollBack();
             error_log('Form One cycle management: '.$error->getMessage());

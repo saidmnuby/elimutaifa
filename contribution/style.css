@@ -250,3 +250,9 @@
 .contribution-thanks button { min-height:44px; border:0; cursor:pointer; border-radius:9px; padding:12px 20px; }
 
 .contribution-form[hidden] { display:none; }
+/* Optional education update subscription */
+.education-alert-choice { display:flex; gap:12px; align-items:flex-start; padding:18px; margin:18px 0; border:1px solid #bddfcf; border-radius:12px; background:#effaf4; cursor:pointer; }
+.education-alert-choice input { width:18px; height:18px; flex:0 0 18px; margin:3px 0; accent-color:#058249; }
+.education-alert-choice strong { display:block; color:#031b4e; font-size:15px; line-height:1.5; }
+.education-alert-choice small { display:block; color:#526274; line-height:1.7; margin-top:5px; }
+.subscription-message { border-radius:10px; background:#effaf4; padding:16px; line-height:1.7; color:#04683a; }

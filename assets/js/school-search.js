@@ -78,6 +78,8 @@
 
         function renderRecentSchools() {
             recentList.replaceChildren();
+            const history = recentList.closest('.secondary-school-history');
+            if (history) history.hidden = recentSchools.length === 0;
 
             if (recentSchools.length === 0) {
                 const empty = document.createElement('p');

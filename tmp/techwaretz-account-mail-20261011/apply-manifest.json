@@ -1,0 +1,50 @@
+[
+  {
+    "File": "includes\\email-templates.php",
+    "ExistingHash": ""
+  },
+  {
+    "File": "includes\\notifications.php",
+    "ExistingHash": "C5297285C09051BA663560E0DDEDD5C68BB49FCD22550450035D95AB982A9E7D"
+  },
+  {
+    "File": "includes\\verification.php",
+    "ExistingHash": "E293122754C0A066C7E8675F51527228770E162790DBCCFF369BECB8D3B815E1"
+  },
+  {
+    "File": "tests\\email-templates.php",
+    "ExistingHash": ""
+  },
+  {
+    "File": "README.md",
+    "ExistingHash": "A06D7ED765F91645AFFC426AACBAE983E627225340FAD4F348BE98D683D713B2"
+  },
+  {
+    "File": "SETUP.md",
+    "ExistingHash": "EEBAA87FE6BF3ED6D4F6F2AFEC9FD0CB7E8E58D2CEF858FB099947DEA3AD2B5E"
+  },
+  {
+    "File": "storage\\config.example.php",
+    "ExistingHash": "45AB39CD583472570F5C8611C5624E544FDA662D4A36AAB3E15DCECFFAFE1EFD"
+  },
+  {
+    "File": "previews\\generate-email-previews.php",
+    "ExistingHash": ""
+  },
+  {
+    "File": "previews\\order-email.html",
+    "ExistingHash": ""
+  },
+  {
+    "File": "previews\\order-email.txt",
+    "ExistingHash": ""
+  },
+  {
+    "File": "previews\\otp-email.html",
+    "ExistingHash": ""
+  },
+  {
+    "File": "previews\\otp-email.txt",
+    "ExistingHash": ""
+  }
+]

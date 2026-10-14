@@ -69,14 +69,15 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
 <link rel="stylesheet" href="../../../assets/css/style.css">
 <link rel="stylesheet" href="../../../assets/css/consent.css">
 <link rel="stylesheet" href="../../../assets/css/education.css">
-<link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20261002.27">
+<link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20261012.4">
 <link rel="stylesheet" href="../../../assets/css/secondary-school-loading.css?v=20261004.1">
 <script src="../../../assets/js/secondary-school-loading.js?v=20261004.1" defer></script>
 <script src="../../../assets/js/consent.js" defer></script>
-<script src="../../../assets/js/secondary-schools.js?v=20261004.1" defer></script>
+<script src="../../../assets/js/secondary-schools.js?v=20261012.10" defer></script>
 <script src="../../../assets/js/monitoring.js" defer></script>
 <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
 </head>
 <body class="education-page level-results" data-exam="<?= ss_e($level) ?>"<?php if (in_array($level, ['acsee', 'csee', 'ftna'], true) && $selected): ?> data-recent-school-code="<?= ss_e($schoolCode) ?>" data-recent-school-name="<?= ss_e($selected['name']) ?>" data-recent-school-year="<?= (int) $year ?>"<?php endif; ?>>
 <div class="alert-box"><div id="alert-message" class="in-alert"></div></div>
@@ -114,7 +115,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
             <?php if ($source): ?><a href="<?= ss_e($source) ?>" target="_blank" rel="noopener noreferrer"><?= ss_e($sourceLabel) ?></a><?php endif; ?>
         </nav>
     </section>
-    <?php if (in_array($level, ['acsee', 'csee', 'ftna'], true)): ?>
+    <?php if (!$selected && in_array($level, ['acsee', 'csee', 'ftna'], true)): ?>
         <section class="school-history secondary-school-history" aria-labelledby="recent-schools-title">
             <h4 id="recent-schools-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Shule zilizotafutwa hivi karibuni</h4>
             <div class="recent-schools" id="recentSchools">
@@ -128,21 +129,21 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
             <section class="card secondary-school-error" role="alert"><h2>Haikuwezekana kupata majibu</h2><p><?= ss_e($error) ?></p><a class="btn btn-green" href="?year=<?= (int) $year ?>">Rudi kutafuta shule</a></section>
         <?php elseif ($selected): ?>
             <section class="school-search secondary-candidate-filter">
-                <label for="school-filter">Tafuta namba ya mwanafunzi</label>
+                <label for="school-filter">Tafuta namba</label>
                 <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika namba hapaâ€¦" aria-controls="school-result-table">
                 <p id="school-count" role="status"></p>
             </section>
             <section class="card secondary-school-list" tabindex="0" aria-label="Matokeo ya shule">
                 <div class="secondary-list-heading"><h2>Student Results</h2><span><?= count($rows) ?> wanafunzi</span></div>
                 <table id="school-result-table"><thead><tr><th>Number</th><th>Sex</th><th>Aggr</th><th>Div</th><th>Subjects</th></tr></thead>
-                <tbody><?php foreach($rows as $row): ?><tr data-school-search="<?= ss_e($row[0]) ?>"><?php foreach($row as $column => $cell): ?><?php if ($column === 4): ?><td class="secondary-subjects"><?php foreach (ss_subjects($cell) as $subject): ?><span class="secondary-subject-chip"><?= ss_e($subject) ?></span><?php endforeach; ?></td><?php else: ?><td><?= ss_e($cell) ?></td><?php endif; ?><?php endforeach; ?></tr><?php endforeach; ?></tbody></table>
+                <tbody><?php foreach($rows as $row): ?><tr data-school-search="<?= ss_e($row[0]) ?>"><?php foreach($row as $column => $cell): ?><?php if ($column === 4): ?><td class="secondary-subjects"><?php foreach (ss_subjects($cell) as $subject): ?><span class="secondary-subject-chip"><?= ss_e($subject) ?></span><?php endforeach; ?></td><?php else: ?><td data-label="<?= ss_e(["Namba", "Jinsia", "Aggregate", "Division"][$column] ?? "") ?>"><?= ss_e($cell) ?></td><?php endif; ?><?php endforeach; ?></tr><?php endforeach; ?></tbody></table>
             </section>
             <p id="school-empty" hidden>Hakuna mwanafunzi anayelingana na namba hiyo.</p>
         <?php else: ?>
             <section class="card secondary-school-directory">
                 <div class="secondary-list-heading"><h2>Andika jina la shule</h2><span>Angalau herufi 2</span></div>
                 <div class="secondary-directory-filter">
-                    <label class="secondary-directory-label" for="school-filter">Jina au code ya shule mfano: <span style="font-style: italic;">S3453 au Mkwawa Secondary School</span></label>
+                    <label class="secondary-directory-label" for="school-filter">Tafuta shule</label>
                     <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika hapa..." data-level="<?= ss_e($level) ?>" data-year="<?= (int) $year ?>" aria-controls="school-directory-results">
                     <p id="school-count" role="status">Andika herufi 2 au zaidi.</p>
                 </div>
@@ -153,7 +154,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
     </section>
 </div>
 </main>
-<footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="<?= ss_e($level) ?>-schools" hidden></div>
+<footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> TechwareTz</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="<?= ss_e($level) ?>-schools" hidden></div>
 </div>
 </body>
 </html>

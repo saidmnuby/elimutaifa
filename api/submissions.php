@@ -9,10 +9,10 @@ header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function et_submission_response(int $status, bool $ok, string $message, bool $thankYouQueued = false): never
+function et_submission_response(int $status, bool $ok, string $message, bool $thankYouQueued = false, string $subscription = ''): never
 {
     http_response_code($status);
-    echo json_encode(['ok' => $ok, 'message' => $message, 'thank_you_queued' => $thankYouQueued], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(['ok' => $ok, 'message' => $message, 'thank_you_queued' => $thankYouQueued, 'subscription_status'=>$subscription], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -45,6 +45,7 @@ $topic = trim((string) ($input['topic'] ?? ''));
 $senderRole = trim((string) ($input['name'] ?? ''));
 $contact = trim((string) ($input['contact'] ?? ''));
 $message = trim((string) ($input['message'] ?? ''));
+$subscribe=(bool)filter_var($contact,FILTER_VALIDATE_EMAIL);
 $allowedTopics = ['question', 'announcement', 'contribution', 'comment', 'report'];
 if (
     !in_array($topic, $allowedTopics, true)
@@ -75,9 +76,18 @@ $statement->execute([
     'message' => $message, 'ip_hash' => $ipHash, 'created_at' => $now, 'updated_at' => $now,
 ]);
 $submissionId=(int)$database->lastInsertId();
+$subscription='';
+if($subscribe) {
+    try { require_once dirname(__DIR__).'/includes/public_alerts.php'; $subscription=et_public_subscribe_contributor($database,$contact); }
+    catch(Throwable) { $subscription='unavailable'; error_log('ElimuTaifa public subscription could not be queued.'); }
+}
 $thankYouQueued=false;
+try {
+    require_once dirname(__DIR__).'/includes/contribution_email.php';
+    et_contribution_notify_staff($database,$submissionId);
+} catch (Throwable) { error_log('ElimuTaifa: contribution staff notification could not be queued.'); }
 try {
     require_once dirname(__DIR__).'/includes/contribution_email.php';
     $thankYouQueued=et_contribution_thank_you($database,$submissionId,$contact);
 } catch (Throwable) { error_log('ElimuTaifa: contribution acknowledgement could not be queued.'); }
-et_submission_response(201, true, 'Ujumbe wako umetumwa. Asante kwa kushiriki.', $thankYouQueued);
+et_submission_response(201, true, 'Ujumbe wako umetumwa. Asante kwa kushiriki.', $thankYouQueued,$subscription);

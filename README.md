@@ -14,7 +14,7 @@ ElimuTaifa is not affiliated with, endorsed by, sponsored by, or operated by the
 | PSLE | Standard Seven | `PS1234567-0001` |
 | SFNA | Standard Four | `PS1234567-0001` |
 
-The portal also includes Home, About, Contact, Privacy, current-announcement, community-feedback and separate Form One/Form Five selection modules. Form Five/middle-college school browsing and owner cycle management are available at `/selection/form-five/` and **Result Pages → Form Five → Simamia cycles**; independent index search is not yet implemented for it. See [Form Five scope](docs/form-five.md). Admission development is deferred pending further research; the module and integrations have been removed.
+The portal also includes Home, About, Contact, Privacy, current-announcement, community-feedback and separate Form One/Form Five selection modules. Form Five/middle-college school browsing, index search and owner cycle management are available at `/selection/form-five/` and **Result Pages → Form Five → Simamia cycles**. Index search requires a completed school-URL directory for the selected Published cycle; see [Form Five setup and scope](docs/form-five.md). Admission development is deferred pending further research; the module and integrations have been removed.
 
 ## Grouped modules
 
@@ -136,7 +136,7 @@ The MVP provides:
 
 The first CLI-created account becomes the `owner`. Additional administrators can be created from **Admin → Admins** or with the same CLI command using a different username. Owners can promote, deactivate, or remove ordinary Admin accounts through the current screen; Owner rows have protected controls. Removal revokes access and anonymises the account while retaining historical audit relationships.
 
-Content can be archived by an administrator. Only an owner can permanently delete an archived item; the deletion remains recorded in the audit log. Internal articles can contain one optional uploaded JPG/PNG/WebP image, HTTPS image URL, or YouTube video. Uploaded images are limited to 5 MB and stored under `uploads/content/` with random names. A YouTube cover image is visible before playback, while the player uses the privacy-enhanced domain and is created only after the visitor clicks play. Only one player remains active on a page at a time, and the visitor can close it.
+Content can be archived by an administrator. Only an owner can permanently delete an archived item; the deletion remains recorded in the audit log. Internal articles can contain one optional uploaded JPG/PNG/WebP image, HTTPS image URL, YouTube video, or PDF document. PDFs (up to 10 MB, subject to server upload limits) are stored in protected storage and served only while the article is public, with an embedded preview and free download; administrators can preview saved drafts. Uploaded images are limited to 5 MB and stored under `uploads/content/` with random names. A YouTube cover image is visible before playback, while the player uses the privacy-enhanced domain and is created only after the visitor clicks play. Only one player remains active on a page at a time, and the visitor can close it.
 
 The inbox defaults to `New` and uses 20 messages per page. Audit logs use 50 records per page. Traffic monitoring honours the browser Do Not Track signal, stores aggregate counts rather than raw IP addresses, and groups repeated errors into one system event with an occurrence counter.
 

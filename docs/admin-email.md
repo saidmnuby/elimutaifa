@@ -15,15 +15,27 @@ Run `php tests/email_template.php` to verify escaping, embedded SMTP images and 
 Open **Admin → Account**. There is no separate Email notifications page; old links redirect to Account.
 
 1. Each owner saves **Your notification email** in **Email and notifications**. This changes only that account. Accounts allowed to receive system emails also receive enabled notifications about other admins. A blank address stops delivery to that owner.
-2. The **System email sender** is shared by the website and managed only by the pinned main owner, **Said_Mnuby**. Other owners and admins see only their personal notification email. The main owner opens **Set up system sender / Change system sender** and chooses **Gmail** or **Brevo**. System notification settings are also editable only by the main owner; other owners can view reports and checks.
+2. The **System email sender** is shared by the website and managed only by the pinned main owner, **Said_Mnuby**. Other owners and admins see only their personal notification email. The main owner opens **Set up system sender / Change system sender** and chooses **Gmail**, **Brevo** or **Route Africa SMTP**. System notification settings are also editable only by the main owner; other owners can view reports and checks.
 3. Enter the email address. For Gmail, enter the 16-character Google App Password after enabling Google 2-Step Verification. For Brevo, verify the sender in Brevo and enter an API key from SMTP & API → API Keys, not an SMTP key.
 4. Click **Test connection**. A real test is sent to your previously saved notification email. The shared connection is saved only after the provider accepts the test. Changing the sender does not change owners’ notification addresses. The page shows **Setup successful**. Provider acceptance does not guarantee inbox placement; check Spam too.
 
 A failed test keeps the previous working connection. A blank code reuses the saved credential only when the provider and sender have not changed. Codes are never prefilled or shown again. **Pause all system emails** stops new notifications and worker delivery for everyone. Test connection enables them again after a successful test.
 
-Gmail is verified live. Brevo routing and failed setup behavior are covered by isolated tests; a live Brevo connection requires the owner's verified sender and API key.
+Provider routing and failed setup behavior are covered by isolated tests. Live delivery must be checked on each hosting environment; an earlier successful Gmail test does not prove that Gmail works from Route Africa.
+
+## Route Africa SMTP — maelekezo ya Kiswahili
+
+Main owner afungue **Account → Change system sender**, achague **Route Africa SMTP**, aweke `info@elimutaifa.co.tz` na password ya mailbox hiyo (si password ya cPanel). Kisha abonyeze **Test connection** na akague inbox pamoja na Spam kwenye notification email yake. Password haihitaji kuandikwa kwenye chat.
+
+Settings zilizothibitishwa kwenye cPanel **Email Accounts → Connect Devices** ni server `mail.elimutaifa.co.tz`, SMTP port **465**, **SSL/TLS**, authentication kwa email nzima. Endpoint hii imefungwa kwenye code kwa domain hii; form haikubali hostname nyingine. Uthibitishaji wa certificate unabaki umewashwa.
+
+Outlook ni ya kusoma na kujibu emails. Kutuma kwa website kunatumia SMTP moja kwa moja; hakuhitaji Outlook kuwa wazi. Cron iliyopo hosting ndiyo huchakata queue. Password ya mailbox ikibadilishwa, main owner arudie Test connection kwa password mpya. Jaribio likishindwa, settings za zamani zinabaki. Usirudie kutuma failed emails zote bila kuchunguza kama baadhi zilishakubaliwa na server.
+
+Usiwashe cron iliyositishwa mpaka jaribio la SMTP likubaliwe na queue ikaguliwe. Majaribio ya local hayathibitishi delivery ya production.
 
 ## Automatic delivery
+
+For immediate delivery after a completed login, set the protected `storage/email-delivery.php` to `return ['mode'=>'request'];`. This existing shutdown handler processes only messages queued by that request, releases the session lock, and uses atomic queue claims to prevent duplicate sends alongside cron. SMTP acceptance and inbox arrival still depend on the provider. Apache may wait for SMTP before completing the response. Failed messages are not automatically retried; cron handles pending mail and scheduled reports. The deployment builder defaults to cron mode, so configure request mode separately on each environment when required. Localhost has request mode enabled; its mailbox must be connected independently in Account. Do not copy credentials through chat.
 
 Completed admin sign-ins (after 2FA) and new admin accounts queue notifications. Messages include name, username, role and Tanzania time. They never contain passwords, sign-in codes or raw IP addresses. Existing admins can save their address in Account; new accounts have an optional email field.
 
@@ -59,8 +71,20 @@ Blocking stops new system messages and cancels pending deliveries when the worke
 
 ## Contribution acknowledgement
 
+### Staff alerts and message access
+
+Messages also includes an outbound email composer and private team chat by account ID. See [Email and team chat](team-messages.md) for delivery behavior, permissions and checks.
+
+Every accepted Community Desk submission queues a separate contribution alert for each active owner or allowed admin with an OTP-verified account email. Alerts are not limited to one per day; each submission/account pair is queued once. The system sender must be enabled. With `storage/email-delivery.php` set to `['mode'=>'request']`, staff alerts and acknowledgements are processed at request shutdown, as are login alerts. Only that request's keys are processed; unrelated old mail remains queued. Cron remains necessary for scheduled reports and pending-mail fallback. Email contains the message reference and received time; visitor contact and message content remain inside the protected Messages inbox.
+
+Owners always retain contribution access, independently of owners-only system report settings. Only the main owner can change **Messages & contribution emails** for admin accounts in **Admins**. Blocking hides Messages navigation, denies direct reads and updates, hides the dashboard message count, and cancels pending contribution deliveries when the worker rechecks permission. Already delivered emails cannot be recalled. Re-enabling permits future alerts; cancelled alerts are not automatically resent. The Messages page uses status tabs, per-message workflow controls and internal team notes, with responsive cards for desktop and mobile.
+
+Run `php tests/contribution_staff.php` for isolated permission and delivery checks; no real email is sent.
+
 After Community Desk accepts a submission, the public form shows a thank-you card linking to the existing WhatsApp Channel, Facebook, Instagram, YouTube and TikTok accounts. If the optional contact is a valid email and the system sender is enabled and ready, a generic thank-you email is queued for the normal worker. A phone number or blank contact does not queue email. It includes social follow buttons, no submitted content or internal information, and does not subscribe the recipient to further emails. Public acknowledgements are separate from owners-only system notifications. The worker checks the recipient against the saved submission. A stable daily recipient key permits at most one acknowledgement per address per UTC day, alongside the existing five submissions per IP per hour limit. SMTP acceptance is not a guarantee of inbox delivery.
 
 Contribution social icons use local PNG files in `assets/img/brand/email-social/`, embedded as CID images by the Gmail SMTP transport. They do not depend on icon fonts or Unicode glyphs. Brevo uses the matching `email-social/` folder beside the configured public HTTPS logo URL; publish that folder with the logo at deployment. Without a public logo URL, Brevo retains labeled social links.
 
 Verification and recovery emails use dedicated fluid security cards with the account username in the header. OTP is centered in a large code box; recovery codes are ten individually numbered rows. Both retain original plain-text alternatives. Security codes are sent directly and are not added to the outbox. Browser layout previews contain fictitious codes only; they do not prove rendering in every email client.
+
+Contribution with a valid email now separately enrolls the contributor in public education updates without a confirmation link. The acknowledgement remains a separate one-time thank-you. See docs/public-alerts.md; an earlier unsubscribe is respected.

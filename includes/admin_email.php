@@ -32,6 +32,20 @@ function et_email_system_access(PDO $db,int $id): bool {
 function et_email_system_address(PDO $db,int $id): string {
     return et_email_system_access($db,$id) ? et_email_verified_address($db,$id) : '';
 }
+/** Contribution access is separate from owners-only system reports. */
+function et_contribution_access(PDO $db,int $id): bool {
+    $q=$db->prepare('SELECT role,is_active,deleted_at FROM admin_users WHERE id=?'); $q->execute([$id]);
+    $account=$q->fetch();
+    if (!$account || !(int)$account['is_active'] || $account['deleted_at']!==null) return false;
+    if ($account['role']==='owner') return true;
+    return $account['role']==='admin' && et_email_setting($db,'contribution_access_'.$id)!=='0';
+}
+function et_contribution_set_access(PDO $db,int $actor,int $target,string $access): void {
+    if (!et_email_main_owner($db,$actor)) throw new RuntimeException('Only the main owner can change message access.');
+    $q=$db->prepare("SELECT id FROM admin_users WHERE id=? AND role='admin' AND deleted_at IS NULL"); $q->execute([$target]);
+    if (!in_array($access,['0','1'],true) || !$q->fetch()) throw new InvalidArgumentException('Choose an admin and valid message access.');
+    et_email_save($db,'contribution_access_'.$target,$access);
+}
 function et_email_set_account_address(PDO $db,int $id,string $email): void {
     $email=et_email_address($email);
     if ((et_email_setting($db,'admin_email_address_'.$id)??'')!==$email) {
@@ -74,9 +88,10 @@ function et_email_ready(): bool {
 /** Only replace a working sender after the provider accepts a test message. */
 function et_email_setup(PDO $db, int $ownerId, string $provider, string $sender, string $secret, string $recipient, ?callable $send = null, ?string $expected = null): void {
     et_email_require_main_owner($db,$ownerId);
-    if (!in_array($provider,['gmail','brevo'],true)) throw new InvalidArgumentException('Choose Gmail or Brevo.');
+    if (!in_array($provider,['gmail','brevo','routeafrica'],true)) throw new InvalidArgumentException('Choose Gmail, Brevo or Route Africa SMTP.');
     $sender=et_email_address($sender); $recipient=et_email_address($recipient);
     if ($sender==='' || $recipient==='') throw new InvalidArgumentException('Enter the sender email and your account email.');
+    if ($provider==='routeafrica' && !str_ends_with(strtolower($sender),'@elimutaifa.co.tz')) throw new InvalidArgumentException('Use an elimutaifa.co.tz mailbox for Route Africa SMTP.');
     $oldRaw=et_email_setting($db,'admin_email_sender');
     if ($expected!==null && !hash_equals(hash('sha256',$oldRaw ?? ''),$expected)) throw new RuntimeException('Email settings changed. Reload the page and try again.');
     if (trim($secret)==='') {
@@ -87,11 +102,19 @@ function et_email_setup(PDO $db, int $ownerId, string $provider, string $sender,
     if ($provider==='gmail') {
         $secret=preg_replace('/\s+/','',$secret);
         if (!preg_match('/^[a-zA-Z0-9]{16}$/D',$secret)) throw new InvalidArgumentException('Enter the 16-character Google App Password, not your normal Gmail password.');
-    } elseif (strlen(trim($secret))<20 || strlen($secret)>512 || preg_match('/[\r\n]/',$secret)) throw new InvalidArgumentException('Enter a valid Brevo API key.');
+    } elseif ($provider==='brevo') {
+        if (strlen(trim($secret))<20 || strlen($secret)>512 || preg_match('/[\r\n]/',$secret)) throw new InvalidArgumentException('Enter a valid Brevo API key.');
+    } elseif ($secret==='' || strlen($secret)>512 || preg_match('/[\x00\r\n]/',$secret)) throw new InvalidArgumentException('Enter your email mailbox password.');
     $config=['provider'=>$provider,'from_email'=>$sender,'from_name'=>'ElimuTaifa','username'=>$sender,'password'=>$secret,'host'=>'smtp.gmail.com','port'=>587,'encryption'=>'tls'];
+    // Fixed cPanel endpoint: never accept a posted host that could receive the saved password.
+    if ($provider==='routeafrica') $config=array_replace($config,['host'=>'mail.elimutaifa.co.tz','port'=>465,'encryption'=>'ssl']);
     $item=['to'=>$recipient,'subject'=>'ElimuTaifa: email setup test','body'=>'This is an ElimuTaifa system sender test. Verify your notification email in Account before receiving notifications.'];
     try { ($send ?? 'et_email_transport_send')($item,$config); }
-    catch (Throwable) { throw new RuntimeException($provider==='gmail' ? 'Gmail test failed. Check the email and App Password, then try again.' : 'Brevo test failed. Check the API key and verified sender email, then try again.'); }
+    catch (Throwable) { throw new RuntimeException(match ($provider) {
+        'gmail'=>'Gmail test failed. Check the email and App Password, then try again.',
+        'routeafrica'=>'SMTP test failed. Check the mailbox password and cPanel mail settings, then try again.',
+        default=>'Brevo test failed. Check the API key and verified sender email, then try again.',
+    }); }
     $iv=random_bytes(12); $encrypted=openssl_encrypt($secret,'aes-256-gcm',et_mfa_key(),OPENSSL_RAW_DATA,$iv,$tag,'email:sender');
     if ($encrypted===false) throw new RuntimeException('Email settings could not be saved.');
     unset($config['password']); $config['secret']=base64_encode($iv.$tag.$encrypted); $config['verified_at']=et_utc_now();
@@ -214,6 +237,14 @@ function et_email_process(PDO $db, ?callable $send = null, ?array $keys = null):
         if (($item['event']??'')==='contribution_thanks') {
             require_once __DIR__.'/contribution_email.php';
             $allowed=et_contribution_email_recipient($db,$item);
+        } elseif (in_array($item['event']??'',['public_subscription_confirm','public_release'],true)) {
+            require_once __DIR__.'/public_alerts.php';
+            $allowed=et_public_alert_recipient($db,$item);
+        } elseif (($item['event']??'')==='staff_email') {
+            $allowed=et_contribution_access($db,(int)($item['sender_id']??0)) && filter_var($item['to']??'',FILTER_VALIDATE_EMAIL)!==false;
+        } elseif (($item['event']??'')==='contribution_received') {
+            $recipient=(int)($item['recipient_id']??0);
+            $allowed=et_contribution_access($db,$recipient) && et_email_verified_address($db,$recipient)===($item['to']??'');
         } else { $allowed=in_array(strtolower($item['to']),$active,true); }
         if (!$allowed) { $item['status']='cancelled'; }
         else {
@@ -221,6 +252,10 @@ function et_email_process(PDO $db, ?callable $send = null, ?array $keys = null):
             catch (Throwable) { $item['status']='failed'; $item['error']='Delivery failed. Check email settings and provider status.'; $counts['failed']++; }
         }
         et_email_save($db,$row['setting_key'],json_encode($item,JSON_THROW_ON_ERROR));
+        if(($item['event']??'')==='staff_email'){
+            try{require_once __DIR__.'/message_audit.php';et_message_audit($db,$row['setting_key'],(int)$item['sender_id'],'email',(string)$item['to'],(string)$item['subject'],(string)$item['status']);}
+            catch(Throwable){error_log('ElimuTaifa message delivery audit could not be saved.');}
+        }
     }
     return $counts;
 }

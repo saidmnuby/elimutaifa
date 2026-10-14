@@ -129,12 +129,12 @@ et_admin_header('Admins', $user, 'users', '../');
         </form>
     </section>
     <div class="table-wrap">
-        <table class="admin-table">
+        <table class="admin-table admin-access-table">
             <thead>
                 <tr>
                     <th>Admin</th>
                     <th>Role/status</th>
-                    <th>System emails</th>
+                    <th>Messages &amp; email access</th>
                     <th>Last login</th>
                     <th>Actions</th>
                 </tr>
@@ -157,6 +157,19 @@ et_admin_header('Admins', $user, 'users', '../');
                         
                         <td>
                             <?php $emailAccess=et_email_system_access($database,(int)$admin['id']); ?>
+                            <?php if ($admin['role']==='admin'): ?>
+                                <strong>Messages &amp; contribution emails</strong>
+                                <?php if (et_email_main_owner($database,(int)$user['id'])): ?>
+                                <form action="message-access.php" method="post" class="table-actions">
+                                    <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$admin['id'] ?>">
+                                    <?php $messageAccess=et_contribution_access($database,(int)$admin['id']); ?>
+                                    <select name="message_access" aria-label="Message access for <?= et_e($admin['username']) ?>"><option value="1"<?= $messageAccess?' selected':'' ?>>Allowed</option><option value="0"<?= !$messageAccess?' selected':'' ?>>Blocked</option></select>
+                                    <button class="admin-button small" type="submit">Save</button>
+                                </form>
+                                <?php else: ?><small><?= et_contribution_access($database,(int)$admin['id'])?'Allowed':'Blocked' ?></small><?php endif; ?>
+                                <small><?= et_email_verified_address($database,(int)$admin['id'])!==''?'Email verified':'Verify email in Account to receive alerts' ?></small>
+                            <?php endif; ?>
                             <?php if ($admin['role']==='owner' && et_email_main_owner($database,(int)$user['id'])): ?>
                             <form action="email-access.php" method="post" class="table-actions">
                                 <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>">

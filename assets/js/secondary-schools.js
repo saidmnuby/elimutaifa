@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const recentList = document.getElementById('recentSchools');
     let rememberRecentSchool = function () {};
     const exam = page ? page.dataset.exam : '';
-    if (recentList && ['acsee', 'csee', 'ftna'].includes(exam)) {
+    if (['acsee', 'csee', 'ftna'].includes(exam)) {
         const storageKey = 'elimutaifa.recent-schools.' + exam;
         const maxRecentSchools = 2;
         const validateRecentSchool = function (item) {
@@ -32,7 +32,10 @@ document.addEventListener('DOMContentLoaded', function () {
             try { window.localStorage.setItem(storageKey, JSON.stringify(recentSchools)); } catch (error) { /* Storage is optional. */ }
         };
         const renderRecentSchools = function () {
+            if (!recentList) return;
             recentList.replaceChildren();
+            const history = recentList.closest('.secondary-school-history');
+            if (history) history.hidden = recentSchools.length === 0;
             if (recentSchools.length === 0) {
                 const empty = document.createElement('p');
                 empty.className = 'recent-schools-empty';
@@ -78,46 +81,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 year: page.dataset.recentSchoolYear
             });
         }
-    }
-    const mobileFilter = document.querySelector('.secondary-candidate-filter, .secondary-directory-filter');
-    if (mobileFilter) {
-        const home = document.createComment('mobile school search position');
-        const originalParent = mobileFilter.parentNode;
-        const media = window.matchMedia('(max-width: 700px)');
-        const resultPanel = document.querySelector('.secondary-school-results');
-        const resultList = document.querySelector('.secondary-school-list');
-        const contextPanel = document.querySelector('.secondary-school-context-column');
-        let viewportFrame = 0;
-        const sizeResultPanel = function () {
-            window.cancelAnimationFrame(viewportFrame);
-            viewportFrame = window.requestAnimationFrame(function () {
-                if (!resultPanel || !resultList || !contextPanel || !media.matches || mobileFilter.parentNode !== document.body) {
-                    resultPanel?.classList.remove('secondary-viewport-results');
-                    resultPanel?.style.removeProperty('--secondary-results-top');
-                    resultPanel?.style.removeProperty('--secondary-results-height');
-                    return;
-                }
-                const top = Math.ceil(contextPanel.getBoundingClientRect().bottom + 12);
-                const bottom = Math.floor(mobileFilter.getBoundingClientRect().top - 12);
-                resultPanel.classList.add('secondary-viewport-results');
-                resultPanel.style.setProperty('--secondary-results-top', top + 'px');
-                resultPanel.style.setProperty('--secondary-results-height', Math.max(190, bottom - top) + 'px');
-            });
-        };
-        const placeMobileFilter = function () {
-            if (media.matches && mobileFilter.parentNode !== document.body) {
-                originalParent.insertBefore(home, mobileFilter);
-                document.body.appendChild(mobileFilter);
-            } else if (!media.matches && home.parentNode) {
-                home.parentNode.insertBefore(mobileFilter, home);
-                home.remove();
-            }
-            sizeResultPanel();
-        };
-        placeMobileFilter();
-        media.addEventListener('change', placeMobileFilter);
-        window.addEventListener('resize', sizeResultPanel);
-        window.addEventListener('scroll', sizeResultPanel, { passive: true });
     }
     const count = document.getElementById('school-count');
     const localItems = Array.from(document.querySelectorAll('[data-school-search]'));

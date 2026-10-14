@@ -43,21 +43,65 @@
 
 .education-page .secondary-source-note{margin:8px 0 0;padding:9px 10px;border-radius:10px;background:#fff7df;color:#705400;font-size:.84rem;line-height:1.4}
 
+/* Student metadata remains readable when the table becomes mobile cards. */
 @media(max-width:700px){
-	.education-page .secondary-school-context-column{gap:8px}
-	.education-page .secondary-school-context{padding:10px 12px;gap:5px}
-	.education-page .secondary-school-context>h2{font-size:19px;line-height:1.08}
-	.education-page .secondary-school-context>p{font-size:11px}
-	.secondary-school-context .secondary-school-eyebrow{padding:3px 7px;font-size:9px}
-	.secondary-school-links{column-gap:10px;row-gap:3px;font-size:11px}
-	.education-page .secondary-school-history{padding:10px}
-	.secondary-school-history .recent-schools{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-	.secondary-school-history .recent-school-link{min-width:0;padding:6px 7px}
-	.secondary-school-history .recent-school-link strong{font-size:9px;line-height:1.25}
-	.secondary-school-history .recent-school-link small{font-size:8px}
-	.education-page .secondary-school-results{margin-top:8px;padding-bottom:100px}
-	.education-page .secondary-candidate-filter{padding:7px 10px}
-	.education-page .secondary-candidate-filter label{margin-bottom:3px;font-size:10px;line-height:1.2}
-	.education-page .secondary-candidate-filter .form-input{min-height:40px;padding:5px 36px;font-size:16px}
-	.education-page .secondary-candidate-filter #school-count{min-height:12px;margin:2px 0 0;font-size:10px;line-height:1.2}
+ .education-page .secondary-school-grid{display:flex;flex-direction:column;gap:14px}
+ .education-page .secondary-school-context-column{display:contents}
+ .education-page .secondary-school-context{position:static;order:0;width:100%;box-sizing:border-box}
+ .education-page .secondary-school-context>p{color:#d4e3f5}
+ .education-page .right-column.secondary-school-results{order:1;width:100%;min-width:0;margin:0;padding-bottom:0}
+ .education-page .secondary-school-history{order:2;width:100%}
+ .education-page .secondary-school-history[hidden]{display:none}
+ .education-page .secondary-school-results .secondary-candidate-filter,
+ .education-page .secondary-school-results .secondary-directory-filter{position:static;order:0;inset:auto;z-index:auto;margin:0 0 14px;padding:0;box-shadow:none;border:0;border-radius:0;background:transparent}
+ .education-page .secondary-school-results .secondary-candidate-filter{padding:14px;margin:0;background:#fff;border:1px solid #dce5ee;border-radius:14px}
+ .education-page .secondary-school-results label{font-size:13px;line-height:1.5}
+ .education-page .secondary-school-results .form-input{min-height:48px;padding:12px;font-size:16px;font-weight:500}
+ .education-page .secondary-school-results #school-count{font-size:12px;line-height:1.5;margin:8px 0 0}
+ .secondary-candidate-filter~.secondary-school-list,.secondary-directory-filter~.secondary-school-matches{margin-bottom:0}
+ .education-page .right-column.secondary-school-results .secondary-school-list{max-height:none;height:auto;overflow:visible;overscroll-behavior:auto;padding:14px}
+ .secondary-list-heading{align-items:flex-start;flex-wrap:wrap;gap:6px}
+ .secondary-school-list tbody tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;box-shadow:none}
+ .secondary-school-list tbody td:first-child{grid-column:1/-1;padding:0 0 10px;border-bottom:1px solid #e5edf5;font-weight:800;font-size:14px}
+ .secondary-school-list tbody td:nth-child(2),.secondary-school-list tbody td:nth-child(3),.secondary-school-list tbody td:nth-child(4){grid-column:auto;grid-row:auto;justify-self:stretch;padding:0;font-size:14px;font-weight:700}
+ .secondary-school-list tbody td[data-label]::before{content:attr(data-label);display:block;margin:0 0 4px;color:#617087;font-size:11px;font-weight:600;line-height:1.4}
+ .secondary-school-list tbody .secondary-subjects{grid-column:1/-1;padding-top:12px;margin:0;gap:7px}
+ .secondary-subject-chip{font-size:12px;min-height:30px;white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Mobile screen: pinned context, independently scrolling results, compact search. */
+@media(max-width:700px){
+ .education-page.secondary-mobile-screen{overflow:hidden;height:100dvh}
+ .secondary-mobile-screen .secondary-school-context-column,
+ .secondary-mobile-screen .secondary-school-grid>.secondary-school-context{display:grid;position:fixed;top:var(--school-context-top);left:var(--school-screen-left);width:var(--school-screen-width);z-index:30;gap:8px;max-height:38dvh;overflow:auto;scrollbar-width:none}
+ .secondary-mobile-screen .secondary-school-context-column .secondary-school-context{position:static;padding:12px;gap:5px}
+ .secondary-mobile-screen .secondary-school-context>h2{font-size:20px}
+ .secondary-mobile-screen .secondary-school-history{padding:10px;margin:0}
+ .secondary-mobile-screen .secondary-school-history h4{font-size:11px;margin:0 0 5px}
+ .secondary-mobile-screen .recent-schools{display:flex;gap:6px}
+ .secondary-mobile-screen .recent-school-link{flex:1;min-width:0;padding:6px;font-size:11px}
+ .secondary-mobile-screen .recent-school-link small{font-size:10px}
+ .education-page.secondary-mobile-screen .right-column.secondary-school-results{display:block;position:fixed;top:var(--school-results-top);bottom:var(--school-results-bottom);left:var(--school-screen-left);width:var(--school-screen-width);overflow:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0;padding:0;z-index:5}
+ .secondary-mobile-screen .secondary-school-results::-webkit-scrollbar{display:none}
+ .education-page.secondary-mobile-screen .secondary-school-results .secondary-school-list,
+ .education-page.secondary-mobile-screen .secondary-school-directory{padding:0!important;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible;height:auto;max-height:none}
+ .secondary-mobile-screen .secondary-school-directory>.secondary-list-heading{display:none}
+ .secondary-mobile-screen .secondary-directory-empty-state{border:0;padding:12px 0;margin:0;background:transparent}
+ .secondary-mobile-screen .secondary-school-matches{margin-top:0}
+ .secondary-mobile-screen .secondary-school-match{background:rgba(255,255,255,.9)}
+ .secondary-mobile-screen .secondary-school-list tbody tr{background:#fff;border:1px solid #dce5ee;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(3,27,78,.04)}
+ .education-page.secondary-mobile-screen>.secondary-mobile-search{display:flex;align-items:center;gap:8px;position:fixed;top:auto;left:12px;right:12px;width:auto;z-index:80;padding:7px 10px;margin:0;border:1px solid #cdddeb;border-radius:12px;background:#fff;box-shadow:0 -2px 12px rgba(3,27,78,.12)}
+ .secondary-mobile-screen>.secondary-mobile-search label{flex:none;font-size:12px;font-weight:700;line-height:1.3;margin:0}
+ .secondary-mobile-screen>.secondary-mobile-search .form-input{flex:1;min-width:0;width:100%;min-height:36px;height:36px;padding:6px 9px;font-size:16px;font-weight:400;margin:0}
+ .secondary-mobile-screen>.secondary-mobile-search #school-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+ .education-page.secondary-mobile-screen .et-system-footer{display:none!important}
+ .education-page.secondary-mobile-screen .right-column-results.secondary-school-results{display:block;position:fixed;top:var(--school-results-top);bottom:var(--school-results-bottom);left:var(--school-screen-left);width:var(--school-screen-width);overflow:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0;padding:0;z-index:5}
+ .secondary-mobile-screen .right-column-results>.card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;max-height:none;overflow:visible}
+ .secondary-mobile-screen #schoolList{display:grid;grid-template-columns:1fr;gap:10px;max-height:none;height:auto;overflow:visible;padding:0}
+ .secondary-mobile-screen #schoolList>a{display:block;background:#fff;border:1px solid #dce5ee;border-radius:12px;padding:12px;box-shadow:0 2px 6px rgba(3,27,78,.04)}
+ .secondary-mobile-screen #schoolList>a[hidden]{display:none!important}
+ .secondary-mobile-screen #schoolList .oneSchool{margin:0;border:0;background:transparent;padding:0}
+ .secondary-mobile-screen>.secondary-mobile-search .school-search-control{flex:1;min-width:0;margin:0}
+ .secondary-mobile-screen>.secondary-mobile-search .school-search-control>i{display:none}
+ .secondary-mobile-screen>.secondary-mobile-search .school-search-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 }

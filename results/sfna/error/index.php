@@ -328,7 +328,7 @@ require_once __DIR__ . '/header.php';
         </main><div data-et-placement-slot="bottom" data-et-placement-page="sfna-error" hidden></div>
 
         <!-- Footer Banner -->
-        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> TechwareTz</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer>
     </div>
 
 </body>

@@ -13,7 +13,7 @@ function grf_cached_result_response(string $cacheFile, int $minimumModifiedAt): 
     return ['html' => $html, 'fetched_at' => $modifiedAt];
 }
 
-function grf_fetch_result(string $url, bool $liveOnly = false): array
+function grf_fetch_result(string $url, bool $liveOnly = false, bool $backgroundJob = false): array
 {
     $parsedUrl = parse_url($url);
     $allowedHosts = [
@@ -143,8 +143,10 @@ function grf_fetch_result(string $url, bool $liveOnly = false): array
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
-        CURLOPT_CONNECTTIMEOUT => 3,
-        CURLOPT_TIMEOUT => 10,
+        // Offline CLI directory jobs tolerate slower upstream responses; public
+        // requests retain their short limits. All URL/TLS/size/rate guards apply.
+        CURLOPT_CONNECTTIMEOUT => $backgroundJob && PHP_SAPI === 'cli' ? 10 : 3,
+        CURLOPT_TIMEOUT => $backgroundJob && PHP_SAPI === 'cli' ? 30 : 10,
         CURLOPT_ENCODING => '',
         CURLOPT_USERAGENT => '#position for success/1.0',
         CURLOPT_SSL_VERIFYPEER => true,

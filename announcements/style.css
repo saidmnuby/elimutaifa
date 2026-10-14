@@ -204,3 +204,39 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .announcement-source-chip strong{font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .announcement-source-chip:hover{color:#057844}
 .announcement-context-link{display:inline-flex;margin-top:12px;min-height:36px;align-items:center;color:#057844;font-size:13px;font-weight:700;text-decoration:none}
+
+.document-card{margin:0 0 18px;border:1px solid #dce7e3;border-radius:14px;overflow:hidden;background:#f3f8f6;break-inside:avoid}
+.document-heading,.document-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}.document-heading strong{color:#087b57}.document-heading span{font-size:12px;color:#526b62}
+.document-preview{display:block;width:100%;height:170px;border:0;background:#e6ece9}.document-actions a{font-size:13px;font-weight:700;color:#076e50;min-height:44px;display:inline-flex;align-items:center}.document-actions .document-download{padding:0 14px;border-radius:9px;background:#087b57;color:white;text-decoration:none}.document-card>p{font-size:11px;line-height:1.5;padding:0 16px 12px;margin:0;color:#64756e}
+@media(max-width:600px){.document-preview{height:150px}.document-actions{gap:8px;padding:10px}.document-actions a{font-size:12px}}
+
+/* Keep PDF cards compact until the announcement is opened. */
+.public-card:not(:has(.announcement-details[open]))>.document-card{margin:-22px -22px 6px;border:0;border-radius:13px 13px 0 0}
+.public-card:not(:has(.announcement-details[open]))>.document-card .document-heading,
+.public-card:not(:has(.announcement-details[open]))>.document-card .document-actions,
+.public-card:not(:has(.announcement-details[open]))>.document-card>p{display:none}
+.public-card:not(:has(.announcement-details[open]))>.document-card .document-preview{height:150px;pointer-events:none}
+.public-card:has(.announcement-details[open])>.document-card .document-preview{height:280px}
+@media(max-width:700px){
+.public-card:not(:has(.announcement-details[open]))>.document-card{margin:-18px -18px 6px}
+.public-card:not(:has(.announcement-details[open]))>.document-card .document-preview{height:140px}
+.public-card:has(.announcement-details[open])>.document-card .document-preview{height:220px}
+}
+/* Contain expanded PDF content within its announcement column. */
+.public-card:has(.announcement-details[open]){grid-template-columns:minmax(0,1fr)}
+.public-card:has(.announcement-details[open])>.document-card{width:100%;max-width:100%;min-width:0;margin:0 0 18px;overflow:hidden}
+.public-card:has(.announcement-details[open])>.document-card .document-preview{width:100%;max-width:100%;min-width:0}
+.public-card:has(.announcement-details[open])>.document-card .document-heading,
+.public-card:has(.announcement-details[open])>.document-card .document-actions{min-width:0;max-width:100%}
+.public-card:has(.announcement-details[open])>.document-card a,
+.public-card:has(.announcement-details[open])>.document-card p{max-width:100%;overflow-wrap:anywhere}
+/* Preview is display-only; document interaction belongs in the PDF viewer. */
+.document-card .document-preview{pointer-events:none;user-select:none}
+
+.document-card,.document-preview{scrollbar-width:none;-ms-overflow-style:none}
+.document-card::-webkit-scrollbar,.document-preview::-webkit-scrollbar{width:0;height:0;display:none}
+
+/* Crop native PDF viewer scrollbar gutters in both card states. */
+.document-card .document-preview{position:relative;overflow:hidden;scrollbar-width:none}
+.document-card .document-preview-frame{display:block;width:calc(100% + 24px);height:calc(100% + 24px);max-width:none;border:0;pointer-events:none;user-select:none;scrollbar-width:none}
+.document-preview-frame::-webkit-scrollbar{display:none;width:0;height:0}

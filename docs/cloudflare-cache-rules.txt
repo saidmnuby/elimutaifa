@@ -1,0 +1,38 @@
+ELIMUTAIFA.CO.TZ — CLOUDFLARE FREE CACHE RULES
+Prepared 2026-10-10. Apply manually in Caching > Cache Rules.
+Use these rules in this order. Do not enable Cache Everything for the whole site.
+
+RULE 1 — PUBLIC STATIC ASSETS
+Expression:
+(http.host in {"elimutaifa.co.tz" "www.elimutaifa.co.tz"}
+ and http.request.method in {"GET" "HEAD"}
+ and not (http.cookie contains "elimutaifa_admin")
+ and (starts_with(http.request.uri.path, "/assets/") or starts_with(http.request.uri.path, "/uploads/content/"))
+ and http.request.uri.path.extension in {"css" "js" "png" "jpg" "jpeg" "webp" "gif" "svg" "ico" "woff" "woff2"})
+
+Settings:
+Cache eligibility: Eligible for cache
+Edge TTL: Use cache-control header if present, use default Cloudflare caching behavior if not
+Browser TTL: Respect origin
+Cache key / Caching Level: default / Standard (include query strings)
+Do not override origin private/no-store headers.
+
+RULE 2 — BYPASS ALL OTHER REQUESTS (LAST)
+Expression:
+not (http.host in {"elimutaifa.co.tz" "www.elimutaifa.co.tz"}
+ and http.request.method in {"GET" "HEAD"}
+ and not (http.cookie contains "elimutaifa_admin")
+ and (starts_with(http.request.uri.path, "/assets/") or starts_with(http.request.uri.path, "/uploads/content/"))
+ and http.request.uri.path.extension in {"css" "js" "png" "jpg" "jpeg" "webp" "gif" "svg" "ico" "woff" "woff2"})
+
+Settings:
+Cache eligibility: Bypass cache
+
+This bypass includes PHP, HTML, APIs, sessions, admin, results, selection,
+contribution, announcements/document.php (preview/download), all PDF files,
+POST and other methods. Never ignore candidate/year/cycle/token query strings.
+Origin host cache must apply the same privacy exclusions.
+
+Test one static asset twice (MISS/HIT may appear) and verify dynamic pages,
+admin and PDF never return HIT. Do not add a later rule overriding bypass.
+Reference: https://developers.cloudflare.com/cache/how-to/cache-rules/settings/

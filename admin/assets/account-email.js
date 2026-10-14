@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const provider = form.querySelector('[name="provider"]');
     function update() {
         form.querySelectorAll('[data-email-help]').forEach(function (help) { help.hidden = help.dataset.emailHelp !== provider.value; });
-        form.querySelector('[data-email-secret-label]').textContent = provider.value === 'gmail' ? 'Google App Password' : 'Brevo API key';
+        form.querySelector('[data-email-secret-label]').textContent = provider.value === 'gmail' ? 'Google App Password' : (provider.value === 'routeafrica' ? 'Mailbox password' : 'Brevo API key');
     }
     provider.addEventListener('change', update); update();
     form.addEventListener('submit', function (event) {

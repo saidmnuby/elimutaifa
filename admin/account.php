@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $connected = $mainOwner && et_email_ready() && et_email_setting($database,'admin_email_enabled')==='1';
-$providerName = ($sender['provider'] ?? 'gmail')==='brevo' ? 'Brevo' : 'Gmail';
+$providerName = match ($sender['provider'] ?? 'gmail') { 'brevo'=>'Brevo', 'routeafrica'=>'Route Africa SMTP', default=>'Gmail' };
 $mfaEnabled = (bool) et_mfa_state((int)$user['id']);
 $operation = (string)($_POST['operation'] ?? 'password');
 $initials = mb_strtoupper(mb_substr($user['display_name'],0,1));
@@ -112,17 +112,17 @@ et_admin_header('Account', $user, 'account');
                 <?php endif; ?><?php endif; ?>
                 <?php if ($mainOwner): ?>
                 <h3>System email sender</h3><p>Only the main owner can manage this connection. It sends email for all accounts without changing their notification emails.</p>
-                <div class="account-connection <?= $connected?'is-connected':'' ?>"><span class="account-status-dot" aria-hidden="true"></span><div><strong><?= $connected?'Setup successful':'Not connected' ?></strong><p><?= $connected?et_e($providerName).' is connected. Notifications are on.':'Connect Gmail or Brevo to get started.' ?></p><?php if ($connected): ?><p><?= et_e($sender['from_email'] ?? '') ?></p><?php endif; ?></div></div>
+                <div class="account-connection <?= $connected?'is-connected':'' ?>"><span class="account-status-dot" aria-hidden="true"></span><div><strong><?= $connected?'Setup successful':'Not connected' ?></strong><p><?= $connected?et_e($providerName).' is connected. Notifications are on.':'Connect Gmail, Brevo or Route Africa SMTP to get started.' ?></p><?php if ($connected): ?><p><?= et_e($sender['from_email'] ?? '') ?></p><?php endif; ?></div></div>
                 <details class="account-details"<?= !$connected || ($operation==='email_setup' && $error!=='')?' open':'' ?>>
                     <summary><?= $connected?'Change system sender':'Set up system sender' ?><span aria-hidden="true">+</span></summary>
                     <form method="post" class="admin-form" data-email-setup>
                         <input type="hidden" name="csrf_token" value="<?= et_e(et_csrf_token()) ?>"><input type="hidden" name="operation" value="email_setup"><input type="hidden" name="sender_revision" value="<?= et_e(hash('sha256',$senderRaw ?? '')) ?>">
                         <div class="form-grid">
-                            <div class="form-field"><label for="email_provider">Provider</label><select id="email_provider" name="provider"><option value="gmail"<?= ($sender['provider'] ?? 'gmail')==='gmail'?' selected':'' ?>>Gmail</option><option value="brevo"<?= ($sender['provider'] ?? '')==='brevo'?' selected':'' ?>>Brevo</option></select></div>
+                            <div class="form-field"><label for="email_provider">Provider</label><select id="email_provider" name="provider"><option value="gmail"<?= ($sender['provider'] ?? 'gmail')==='gmail'?' selected':'' ?>>Gmail</option><option value="brevo"<?= ($sender['provider'] ?? '')==='brevo'?' selected':'' ?>>Brevo</option><option value="routeafrica"<?= ($sender['provider'] ?? '')==='routeafrica'?' selected':'' ?>>Route Africa SMTP</option></select></div>
                             <div class="form-field"><label for="sender_email">Sender email</label><input id="sender_email" name="sender_email" type="email" value="<?= et_e($sender['from_email'] ?? '') ?>" required maxlength="254"><small>Used to send system email. Your notification email above stays separate.</small></div>
                         </div>
                         <p class="account-help" data-email-help="gmail">Enable Google 2-Step Verification, then create an <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">App Password</a> named ElimuTaifa. Enter its 16-character code below, instead of your normal Gmail password.</p>
-                        <p class="account-help" data-email-help="brevo" hidden>Verify your sender email in Brevo. Create an API key under SMTP &amp; API → API Keys and enter it below. Use an API key, not an SMTP key.</p>
+                        <p class="account-help" data-email-help="routeafrica" hidden>Use your elimutaifa.co.tz mailbox and its password. Outgoing server: mail.elimutaifa.co.tz, port 465, SSL/TLS. Outlook does not need to remain open.</p><p class="account-help" data-email-help="brevo" hidden>Verify your sender email in Brevo. Create an API key under SMTP &amp; API → API Keys and enter it below. Use an API key, not an SMTP key.</p>
                         <div class="form-field"><label for="email_secret" data-email-secret-label>Google App Password</label><input id="email_secret" name="email_secret" type="password" autocomplete="new-password" maxlength="512"><small>Leave blank to keep the saved code for the same sender.</small></div>
                         <p class="account-test-note">We will send a test to your saved notification email and save this system connection only if the test succeeds.</p>
                         <div class="account-actions"><button class="admin-button" type="submit">Test connection</button></div><p data-email-test-status role="status" hidden>Testing connection. Please wait…</p>

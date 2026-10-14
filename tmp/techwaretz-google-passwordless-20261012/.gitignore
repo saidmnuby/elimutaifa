@@ -1,0 +1,8 @@
+storage/*.json
+storage/*.log
+storage/*.sqlite*
+storage/config.php
+storage/*key*.json
+node_modules/
+tests/*.xlsx
+storage/*.lock

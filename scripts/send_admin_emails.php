@@ -8,6 +8,10 @@ try {
     $counts=et_email_process($db);
     et_email_save($db,'notification_delivery_completed',et_utc_now());
     $checkFailed=false;
+    try {
+        require_once dirname(__DIR__).'/includes/public_alerts.php';
+        et_public_alert_run($db);
+    } catch(Throwable $e) { $checkFailed=true; error_log('ElimuTaifa public alerts check failed: '.get_class($e)); }
     try { et_notification_run($db); }
     catch (Throwable $e) {
         $checkFailed=true;

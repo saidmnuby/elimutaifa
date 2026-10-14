@@ -63,7 +63,7 @@
 
     <script src="../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../assets/css/footer.css?v=20261005.2">
-</head>
+<link rel="stylesheet" href="../../assets/css/exam-search-modes.css?v=20261012.9"><script src="../../assets/js/exam-search-modes.js?v=20261012.1" defer></script></head>
 <body class="education-page level-landing" data-exam="sfna">
 
     <!-- Alert Banner -->
@@ -158,54 +158,31 @@
                         <span></span>SFNA Examination Results
                     </div>
                     <h1 class="intro-title">Matokeo ya Darasa la Nne 2026 (SFNA)</h1>
-                    <section class="seo-content">
-                        <p>Angalia matokeo ya upimaji wa Darasa la Nne wa elimu ya msingi
-                            (SFNA) kwa mwaka 2026 kwa
-                            kuandika index  namba ya mtihani na mwaka  au kwa kuchagua mwaka mkoa na shule wilaya ili kuona matokeo yote ya shule.
-                        </p>
-                    </section>
                 </section></div>
 
                 <!-- Actionable Search Forms Column -->
                 <section class="right-column">
+<div class="exam-search-modes" role="group" aria-label="Chagua njia ya kutafuta"><button type="button" data-exam-search-mode="school" aria-controls="exam-school-panel" aria-pressed="true">School search</button><button type="button" data-exam-search-mode="index" aria-controls="exam-index-panel" aria-pressed="false">Index search</button></div>
                     
                     <!-- Search by Index Card -->
-                    <div class="card">
+                    <div class="card exam-search-panel" id="exam-index-panel" hidden>
                         
                         <!-- Direct Action to Standard Seven (PSLE) endpoint -->
                         <form id="index1" method="post" action="results/">
                             
                             <!-- Hidden inputs submitted to PHP -->
-                            <div class="card-header">
-                                <div class="card-title-group">
-                                    <i class="fa-solid fa-list-check card-title-icon"></i>
-                                    <span class="card-title">ANGALIA KWA INDEX NUMBER</span>
-
-                                </div>
-                            </div>
+                            
     
                             <div class="form-group">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <label class="form-label" for="candidate" style="margin-bottom:0;">
-                                        <i class="fa-regular fa-pen-to-square" style="color:var(--primary-green);padding-right: 2px;"></i>Andika namba ya mtihani
-                                    </label>
-                                </div>
+                                <label class="form-label" for="candidate">Namba ya mtihani <small id="candidate-help">Mfano: PS010101-0001</small></label>
                                 
-                                <div class="dividexp">
-                                    <div class="example-hint">Mfano: <br> <span>PS010101-0001</span> <br> <span>PS123456-0001</span></div>
-                                    <div class="input-with-icon">
-                                        <i class="fa-regular fa-user"></i>
-                                        <input type="text" class="form-input" id="candidate" name="candidate" maxlength="14" autocomplete="off" required>
-                                        
-                                    </div>
-                                    
-                                </div>
+                                <input type="text" class="form-input" id="candidate" name="candidate" maxlength="14" autocomplete="off" placeholder="PS010101-0001" aria-describedby="candidate-help" required>
                                 
     
                                 <!-- Year Selector Chips --> 
-                                <label class="form-label"><i class="fa-regular fa-calendar-days" style="color:var(--primary-green); margin-right: 4px;"></i>Chagua mwaka</label>
+                                <label class="form-label" for="year">Mwaka</label>
                                 <div class="options" id="year-options" >
-                                    <label class="year-label" for="year">Mwaka:</label>
+                                    
                                     <select id="year" name="examYear" required>
                                         <option value="none" disabled>Chagua Mwaka</option>
                                         <option value="2026" selected>2026</option>
@@ -237,21 +214,11 @@
                     </div>
 
                     <!-- Search School Card -->
-                    <div class="card">
+                    <div class="card exam-search-panel" id="exam-school-panel">
                         <form action="schools/" method="post">
-                            <div class="school-card-header">
-                                <i class="fa-solid fa-building-columns"></i>
-                                <span>ANGALIA MATOKEO KWA SHULE (STANDARD 4)</span>
-                            </div>
-                        
-                            <label class="form-label">
-                                <i class="fa-regular fa-calendar-days" style="color:var(--primary-green); margin-right: 4px;"></i>
-                                <span>Chagua mwaka</span>
-                            </label>
     
                             <div class="options" id="school-year-options">
-                                <label class="year-label" for="yearb">Mwaka:</label>
-                                <select id="yearb" name="finalexamYear" required>
+                                <select id="yearb" name="finalexamYear" aria-label="Chagua mwaka wa matokeo" required>
                                     <option value="none" disabled>Chagua Mwaka</option>
                                     <option value="2026" >2026</option>
                                     <option value="2025" selected>2025</option>
@@ -273,7 +240,6 @@
 
                             <div class="select-grid">
                                 <div class="form-group" style="margin-bottom:0;">
-                                    <label class="form-label">Chagua mkoa</label>
                                     <div class="custom-select-wrapper">
                                         <i class="fa-solid fa-location-dot select-icon"></i>
                                         <select class="custom-select" id="region" name="region" aria-label="Chagua mkoa" required>
@@ -310,10 +276,9 @@
                                 </div>
 
                                 <div class="form-group" style="margin-bottom:0;">
-                                    <label class="form-label">Chagua halmashauri / wilaya</label>
                                     <div class="custom-select-wrapper">
                                         <i class="fa-solid fa-building-columns select-icon"></i>
-                                        <select class="custom-select" id="municipality" name="municipality" disabled required>
+                                        <select class="custom-select" id="municipality" name="municipality" aria-label="Chagua halmashauri au wilaya" disabled required>
                                             <option value="" >---Chagua mkoa kwanza---</option>
                                         </select>
                                     </div>
@@ -331,10 +296,11 @@
 
                 </section>
             </div>
-        </main><div data-et-placement-slot="bottom" data-et-placement-page="sfna" hidden></div>
+        <p class="exam-search-description">Chagua School search, mwaka wa matokeo, mkoa na halmashauri, kisha chagua shule ili kuona matokeo ya wanafunzi wake. Kwa matokeo ya mwanafunzi mmoja, chagua Index search, andika namba kamili ya mtihani na uchague mwaka.</p>
+</main><div data-et-placement-slot="bottom" data-et-placement-page="sfna" hidden></div>
 
         <!-- Footer Banner -->
-        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../privacy/">Privacy Policy</a><a href="../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="sfna" hidden></div>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> TechwareTz</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../privacy/">Privacy Policy</a><a href="../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="sfna" hidden></div>
     </div>
 
 </body>

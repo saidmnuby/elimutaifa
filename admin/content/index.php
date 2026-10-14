@@ -59,7 +59,7 @@ et_admin_header('Content', $user, 'content', '../');
         <?php if (!$items): ?><tr><td colspan="5" class="empty-state">No matching content.</td></tr><?php endif; ?>
         <?php foreach ($items as $item): ?>
             <tr>
-                <td><strong><?= et_e($item['title']) ?></strong><?php if(in_array($item['id'],$homeIds)): ?><small>Shown on Home</small><?php endif; ?><small><?= et_e(et_admin_label(ET_CONTENT_CATEGORIES[$item['category']] ?? $item['category'])) ?><?= $item['media_type'] === 'image' ? ' · Image' : ($item['media_type'] === 'youtube' ? ' · YouTube' : '') ?><?= (int) $item['is_featured'] ? ' · Featured' : '' ?><?= (int) $item['is_popup'] ? ' · Pop-up' : '' ?></small></td>
+                <td><strong><?= et_e($item['title']) ?></strong><?php if(in_array($item['id'],$homeIds)): ?><small>Shown on Home</small><?php endif; ?><small><?= et_e(et_admin_label(ET_CONTENT_CATEGORIES[$item['category']] ?? $item['category'])) ?><?= $item['media_type'] === 'image' ? ' · Image' : ($item['media_type'] === 'youtube' ? ' · YouTube' : ($item['media_type'] === 'pdf' ? ' · PDF' : '')) ?><?= (int) $item['is_featured'] ? ' · Featured' : '' ?><?= (int) $item['is_popup'] ? ' · Pop-up' : '' ?></small></td>
                 <td><strong><?= (int)($priorityMeta[(int)$item['id']]['home_priority']??((int)$item['is_featured']?50:0)) ?></strong></td>
                 <td><?= et_admin_status_badge($item['status']) ?></td>
                 <td><?= $item['published_at'] ? et_e(et_admin_datetime($item['published_at'])) : '—' ?><small>Updated <?= et_e(et_admin_datetime($item['updated_at'])) ?></small></td>

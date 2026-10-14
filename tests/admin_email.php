@@ -45,6 +45,17 @@ try { et_email_setup($db,1,'gmail','other@gmail.com','','owner@example.com',stat
 et_email_setup($db,1,'brevo','verified@example.com','fake-brevo-api-key-123456','owner@example.com',static function($item,$config){email_check($config['provider']==='brevo','Brevo selection not passed to transport');});
 email_check(et_email_config($db)['provider']==='brevo','Successful Brevo setup not saved');
 $senderBefore=et_email_setting($db,'admin_email_sender'); $blocked=false; $testSent=false;
+et_email_setup($db,1,'routeafrica','info@elimutaifa.co.tz','fixture mailbox password!','owner@example.com',static function($item,$config){
+    email_check($config['host']==='mail.elimutaifa.co.tz' && $config['port']===465 && $config['encryption']==='ssl','Hosting SMTP endpoint is not encrypted or fixed');
+    email_check($config['username']==='info@elimutaifa.co.tz','SMTP username differs from mailbox');
+});
+email_check(et_email_config($db)['password']==='fixture mailbox password!','SMTP password roundtrip failed');
+email_check(!str_contains(et_email_setting($db,'admin_email_sender'),'fixture mailbox password!'),'SMTP password stored in plaintext');
+et_email_setup($db,1,'routeafrica','info@elimutaifa.co.tz','','owner@example.com',static function($item,$config){email_check($config['password']==='fixture mailbox password!','SMTP password reuse failed');});
+try { et_email_setup($db,1,'routeafrica','other@example.com','fixture','owner@example.com',static function(){throw new RuntimeException('Should not send');}); throw new RuntimeException('Foreign SMTP mailbox accepted'); } catch (InvalidArgumentException) {}
+$senderBefore=et_email_setting($db,'admin_email_sender');
+try { et_email_setup($db,1,'routeafrica','info@elimutaifa.co.tz','fixture','owner@example.com',static function(){throw new RuntimeException('SECRET');}); throw new RuntimeException('Failed SMTP activated'); } catch (RuntimeException $e) { email_check(!str_contains($e->getMessage(),'SECRET'),'SMTP error leaked secret'); }
+email_check(et_email_setting($db,'admin_email_sender')===$senderBefore,'Failed SMTP setup changed sender');
 try { et_email_setup($db,3,'gmail','secondsender@gmail.com','qrst uvwx yzab cdef','secondowner@example.com',static function()use(&$testSent){$testSent=true;}); } catch(RuntimeException) { $blocked=true; }
 email_check($blocked && !$testSent && et_email_setting($db,'admin_email_sender')===$senderBefore,'Secondary owner changed sender or sent setup email');
 email_check(et_email_main_owner($db,1) && !et_email_main_owner($db,3) && !et_email_main_owner($db,2),'Main owner access was not isolated');

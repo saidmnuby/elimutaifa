@@ -41,7 +41,7 @@ et_admin_header('Dashboard', $user);
 <section class="stat-grid" aria-label="Summary">
     <div class="stat-card"><small>Published</small><strong><?= $contentCounts['published'] ?></strong></div>
     <div class="stat-card"><small>Drafts</small><strong><?= $contentCounts['draft'] ?></strong></div>
-    <div class="stat-card"><small>New messages</small><strong><?= $newSubmissions ?></strong></div>
+    <?php if(et_contribution_access($database,(int)$user['id'])): ?><div class="stat-card"><small>New messages</small><strong><?= $newSubmissions ?></strong></div><?php endif; ?>
     <div class="stat-card"><small>Views · 7 days</small><strong><?= number_format($views7) ?></strong></div>
 </section>
 <div class="admin-grid dashboard-grid">

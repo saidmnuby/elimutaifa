@@ -16,11 +16,7 @@
 	.sfna-school-results .secondary-school-context .secondary-school-links a{font-size:12px}
 }
 @media(max-width:700px){
-	.sfna-school-results .secondary-school-list tbody tr{grid-template-columns:max-content max-content minmax(0,1fr)}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(1){grid-column:1;grid-row:1}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(2){grid-column:2;grid-row:1;justify-self:end}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(3){grid-column:3;grid-row:1;justify-self:end}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(3)::before{content:"WASTANI: "}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(4){grid-column:1/-1;grid-row:2;justify-self:stretch}
-	.sfna-school-results .secondary-school-list tbody td:nth-child(4)::before{content:none}
+.sfna-school-results .secondary-school-list tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sfna-school-results .secondary-school-list tbody td:first-child{grid-column:1/-1}
+.sfna-school-results .secondary-school-list tbody td.secondary-subjects{grid-column:1/-1;grid-row:auto}
 }

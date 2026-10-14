@@ -1,0 +1,170 @@
+[
+    {
+        "path": "includes\\google-auth.php",
+        "existed": true,
+        "originalHash": "99B95D905552FB39C31BDA8B8FC7912E4A887D518FD577A93892037C70E48C65",
+        "stagedHash": "28D03EC782119621EBCDB10F2952E3E20F14AA50C84A3E45BDA3D881BAF3E824"
+    },
+    {
+        "path": "includes\\google-completion.php",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "94611BEC981FE2E50148C62FDE82E03CB5192124978BC4CF9F508F09EBBDC7A0"
+    },
+    {
+        "path": "includes\\email-templates.php",
+        "existed": true,
+        "originalHash": "0435E595CAC67682492253EA401F51E66D3D4DD2D9967D405AE593CE3C9345FC",
+        "stagedHash": "77C5DC4D82A89C6B74670FC03E92CA42A2438E932C50DE3F0824EFBD581554BD"
+    },
+    {
+        "path": "auth.php",
+        "existed": true,
+        "originalHash": "DAB09A4A3EDBE71A177E6A8ECF6F421AB7FEA9991FC1074B2735038CD8273125",
+        "stagedHash": "B7C0D2DC46E5D54AB8C9D2C4DCDF9B78F98A2BA5397C54EFA6BE3F0D106C8DBA"
+    },
+    {
+        "path": "google-auth.php",
+        "existed": true,
+        "originalHash": "05E57AE65FB0C9DF13633C364ED916E7F99C9522FEC906F903FA9C464F31FAAF",
+        "stagedHash": "A436AF75A7D666AEADCC0390448B06988A71A338B61B425CFE76F367BC821358"
+    },
+    {
+        "path": "account.php",
+        "existed": true,
+        "originalHash": "B41CBBFC708B22BB51336AF9D409E86F1BAFD9856BF5B5BF577EE0166B48F77D",
+        "stagedHash": "1BDDE000A7DBF1693DCF17B056ABA90DAF4BC5D3910E827ABAAD96BD8E9B4631"
+    },
+    {
+        "path": "assets\\account.js",
+        "existed": true,
+        "originalHash": "EED0AD41D91D51337910233C0AA3FECD692C3B1FC3C4744AA3115DF266480A27",
+        "stagedHash": "5D96B80FEDD1E00A62567D2AC31D858387002A05DA4B9C7AED8EA867DD7B1301"
+    },
+    {
+        "path": "assets\\account.css",
+        "existed": true,
+        "originalHash": "3DA16C663B28D43018501E84037C493237404B53E2A201B64CD01B13943A9C2A",
+        "stagedHash": "23824CEBBAF2BFAD31D508A0F34620AC3B03ACF9C70C735AFDB4BD1EAE402279"
+    },
+    {
+        "path": "README.md",
+        "existed": true,
+        "originalHash": "557ED9D14BA11F5EFF47AA562A88D3EDE72BE402C0E62EE853B18A41175C57DD",
+        "stagedHash": "FE7EA1A1CD78DDDD691D0AEEDDDBD3A2541DDA3FD5AF1EC6613141B72CCE1A8C"
+    },
+    {
+        "path": "SETUP.md",
+        "existed": true,
+        "originalHash": "5EF68A81734B3E59FE299EBDE8D8F14130BBE81307E3E4F3635A5AAC53A3F27B",
+        "stagedHash": "665D1D07CED5A2AC64D692252B9DD8AFEE43C9BCF427B157E4A18DFFF90E090A"
+    },
+    {
+        "path": "tests\\google-auth.php",
+        "existed": true,
+        "originalHash": "49417C2EE96ED38512358E4266FE9EAFDA2DD6B225480F937094EEC08AAF9ED3",
+        "stagedHash": "982E2DB6E6E591309DCF3BF6658AC994E1C2CA9799D467DA9B7A5A9C2FFE9544"
+    },
+    {
+        "path": "tests\\google-completion.php",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "E467DDC78786F26068688578B760C017F9003E6EF49C87EBE5143EB93E2C0688"
+    },
+    {
+        "path": "tests\\google-completion-http.php",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "61E1F87A934BD2AEE037D88260815A43D447B9F76093032508DC3F3E70506488"
+    },
+    {
+        "path": "tests\\google-completion-fixture-router.php",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "6BC952ADDC5D9F9D573C7C4855AEA3A1BF2B809CA0F8CDBB17168181C75894CE"
+    },
+    {
+        "path": "tests\\google-passwordless-ui.cjs",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "E6E8BD8CC2F3FD7732C5DE213E5A7AC330DE2A1C656FFCC90F51602A41768BEA"
+    },
+    {
+        "path": "index.html",
+        "existed": true,
+        "originalHash": "250B91E7F3059590B5B16BB67437B6F697D04D63F287DEA560611D58185EAE99",
+        "stagedHash": "B520FC65FD24ECF03EC478AF1DF7E29EF044C61195CCBC0C5057A99495A57F27"
+    },
+    {
+        "path": "pricing.html",
+        "existed": true,
+        "originalHash": "A7AF99D8A7539DE56E793431DD128616BDAAF31E6C1CC588B473879BB205CBE9",
+        "stagedHash": "CA1D6B180CAF55416799B25A57680F001994642F75F31FC96244B6DAD5290D98"
+    },
+    {
+        "path": "templates.html",
+        "existed": true,
+        "originalHash": "46B2EFAFCB6518222FA5D610872B576C45D70188D5DD40B30CFB8866F19C7007",
+        "stagedHash": "19423AF1C4D8C7CA57F5F8EB655F79BF706EFFF65CE3298BED29391A65D9B1AE"
+    },
+    {
+        "path": "ai.html",
+        "existed": true,
+        "originalHash": "BA5C5D4945C512B30C843257BCC54F7542E808409D7732470F83C85274F52605",
+        "stagedHash": "5A7A0CD0CF7254FCCF38F99F808875486952853FEAF7CFD535D5F07E5BDC50AF"
+    },
+    {
+        "path": "request.php",
+        "existed": true,
+        "originalHash": "05C941EF415C911DBBF9951FC20CF953637E7CC9BFDAC0DE5D5846F921CB5497",
+        "stagedHash": "3570AC688A5BE7C6DF75B7E11C4CC5105DB988687E18DE8AB2C38F930F172760"
+    },
+    {
+        "path": "assets\\app.js",
+        "existed": true,
+        "originalHash": "A5D8C0E948C13BC3CF4056EA9D4F3072F38106A88C1237D9FD6EE8818C361E62",
+        "stagedHash": "1F609F5D26A792C2BA4253FFE039AF3B381FE7D2B92FB33E12225B5B68A0CF2C"
+    },
+    {
+        "path": "assets\\request.js",
+        "existed": true,
+        "originalHash": "8D5F5087F9E3EEC0C20F3F315A037592C9C862F7A1A7FD85DD1C8D69BE702096",
+        "stagedHash": "B54C38FA0FB23FA91FFC8EFF25E9A9493CA800D12821011959647B3D217E02EB"
+    },
+    {
+        "path": "privacy.html",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "6A4922DDF4939C183AD785D5F534F0C5D995A545F92EBAC3D233BBB2BC7544C8"
+    },
+    {
+        "path": "assets\\privacy.css",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "47263DD0C9BBB04F85CD63EA3E8219A2EF6E87E754480A51CA8A970089A8134C"
+    },
+    {
+        "path": "assets\\privacy.js",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "7A358FEB259368BCDB7AC21B44E2025A90104278935FBC8506E645A6938834A1"
+    },
+    {
+        "path": "contact.html",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "E4DDE602AB073BBCBD4D2E097F38D42D320DE891B241FD64E92B19DA0F5D5DE1"
+    },
+    {
+        "path": "assets\\navigation.css",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "5BEBB7BE5552A6B442BA08C2BA772AE893471B10F783F2610813C79BEFA412AC"
+    },
+    {
+        "path": "assets\\navigation.js",
+        "existed": false,
+        "originalHash": null,
+        "stagedHash": "1CD70A1A8A1643584E4AE4D102411A0F52C53405DBEDF1F9CDA8585A7738171F"
+    }
+]

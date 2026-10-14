@@ -45,6 +45,7 @@ foreach ($files as $relative) {
 }
 $zip->addFromString('storage/development.php', "<?php\nreturn ['environment' => 'production', 'allow_owner_without_2fa' => false];\n");
 $zip->addFromString('storage/email-delivery.php', "<?php\nreturn ['mode' => 'request'];\n");
+$zip->addFromString('storage/public-alerts.php', "<?php\nreturn ['base_url' => ".var_export($base,true)."];\n");
 $zip->addFromString('storage/.user.ini', "display_errors=Off\ndisplay_startup_errors=Off\nlog_errors=On\n");
 $zip->addFromString('.user.ini', "display_errors=Off\ndisplay_startup_errors=Off\nlog_errors=On\n");
 $zip->addEmptyDir('uploads/content');

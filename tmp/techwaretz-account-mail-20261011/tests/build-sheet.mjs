@@ -1,0 +1,17 @@
+import {Workbook,SpreadsheetFile} from '@oai/artifact-tool';
+import fs from 'node:fs/promises';
+const wb=Workbook.create();const sheet=wb.worksheets.add('Orders');
+const headers=['Reference','Received (EAT)','Status','Customer name','Email','Phone / WhatsApp','Plan','Website type','Style','Website name','Colours','Content readiness','Budget / timeline','Reference website','Project details'];
+sheet.getRange('A1:O1').values=[headers];
+sheet.getRange('A1:O1').format.fill='#eeeeee';
+sheet.getRange('A1:O1').format.font.bold=true;
+sheet.getRange('A1:O1').format.wrapText=true;
+sheet.getRange('A1:O1').format.rowHeight=34;
+sheet.getRange('A1:O1').format.columnWidth=23;
+sheet.getRange('E1').format.columnWidth=30;
+sheet.getRange('O1').format.columnWidth=55;
+console.log((await wb.inspect({kind:'region',sheetId:'Orders',range:'A1:O1',maxChars:1800,tableMaxCols:15})).ndjson);
+await wb.recalculate();
+const output=await SpreadsheetFile.exportXlsx(wb);
+await output.save(new URL('techwaretz-orders.xlsx',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'));
+console.log('Workbook saved.');

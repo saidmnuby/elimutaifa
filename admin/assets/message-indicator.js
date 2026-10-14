@@ -1,0 +1,10 @@
+document.addEventListener('DOMContentLoaded',()=>{
+    const icon=document.querySelector('[data-global-messages]');if(!icon)return;
+    const header=document.querySelector('.admin-topbar');
+    const position=()=>{document.documentElement.style.setProperty('--admin-header-height',header.getBoundingClientRect().height+'px');};
+    position();new ResizeObserver(position).observe(header);
+    let busy=false,again=false;
+    function render(contacts){const total=contacts.reduce((sum,c)=>sum+Number(c.unread||0),0),team=contacts.filter(c=>c.kind==='team'&&c.unread>0).length,community=contacts.filter(c=>c.kind==='contribution'&&c.unread>0).length;document.querySelectorAll('[data-message-dot]').forEach(dot=>dot.hidden=!total);const badge=icon.querySelector('[data-message-total]');badge.hidden=!total;badge.textContent=total;icon.classList.remove('has-unread');const destination=new URL(icon.href);destination.search=community?'status=unread':'';destination.hash=community?'community-inbox':'team-chat';icon.href=destination.href;document.querySelectorAll('[data-community-unread-total]').forEach(el=>el.textContent=contacts.filter(c=>c.kind==='contribution').reduce((sum,c)=>sum+Number(c.unread||0),0));icon.setAttribute('aria-label','Open messages, '+total+' unread');icon.title=total+' unread messages · Team: '+team+' conversations · Community: '+community+' contributions';document.querySelectorAll('[data-channel-count]').forEach(b=>{const count=b.dataset.channelCount==='team'?team:community;b.hidden=!count;b.textContent=count;});}
+    async function check(){if(document.hidden)return;if(busy){again=true;return;}busy=true;try{const response=await fetch(icon.dataset.endpoint,{credentials:'same-origin',cache:'no-store'});if(response.status===403){render([]);return;}if(!response.ok)return;const data=await response.json();if(Array.isArray(data.contacts))render(data.contacts);}catch{}finally{busy=false;if(again){again=false;check();}}}
+    check();setInterval(check,4000);document.addEventListener('messages:changed',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+});

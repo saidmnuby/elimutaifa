@@ -1,0 +1,49 @@
+New project order
+TW-DEMO-20261011
+Received: 11 Oct 2026 02:45 EAT
+Status: Received / Limepokelewa
+
+Customer details
+Customer name: Amina Demo
+Email: amina@example.test
+Phone / WhatsApp: +255 000 000 000
+
+Project overview
+Website / project name: Brightpath Learning
+Plan: Premium
+Website type: Custom
+Selected style: Atlas
+Colours: Techware blue, deep navy and warm white
+Content readiness: Help
+Budget / timeline: TZS 1,500,000–2,500,000 / discuss the final scope
+Reference website: https://example.test/inspiration
+
+Project requirements
+Project details: We need a learning website that helps students find courses, ask questions and follow announcements. The homepage should explain our offer clearly, with a sidebar for the course catalogue and a simple mobile menu.
+
+Requirements / Mahitaji:
+• Public course listings with search and filters.
+• Student accounts and project progress.
+• Clear prices, contact details and frequently asked questions.
+• English and Kiswahili content with an accessible mobile layout.
+
+Please help us agree on a practical first release before adding payments and reporting. Our team will provide final copy, photos and brand guidelines.
+
+Long reference for wrapping: DEMO-ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345ABCDEFG12345
+Audience: Students, tutors and parents in Tanzania
+Goals: Make courses easier to discover.
+Reduce repeated questions.
+Collect clear enquiries.
+Pages: Home
+Courses
+About
+Help & FAQ
+Contact
+Features: Course search, student account, bilingual content, enquiry form and progress updates.
+Integrations: Google Sheets for enquiries. Payment provider to be agreed after scope review.
+Domain / hosting: We need help choosing a domain and hosting plan.
+Timeline: First release in 4–6 weeks after content is approved.
+Content needed: Copy editing, course photos and help arranging the FAQ.
+
+Review this request in the protected TechwareTz request desk.
+Pitia ombi hili kwenye sehemu salama ya usimamizi wa TechwareTz.

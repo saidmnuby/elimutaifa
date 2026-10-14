@@ -48,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $imageUpload = isset($_FILES['media_image']) && is_array($_FILES['media_image']) ? $_FILES['media_image'] : null;
         $hasImageUpload = $imageUpload !== null && (int) ($imageUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        $pdfUpload = isset($_FILES['media_pdf']) && is_array($_FILES['media_pdf']) ? $_FILES['media_pdf'] : null;
+        $hasPdfUpload = $pdfUpload !== null && (int)($pdfUpload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
         $selectedMediaType = trim((string) ($_POST['media_type'] ?? 'none'));
         $imageUrlValue = trim((string) ($_POST['image_url'] ?? ''));
         $youtubeUrlValue = trim((string) ($_POST['youtube_url'] ?? ''));
@@ -63,6 +65,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($hasImageUpload) {
                 $validationInput['_has_image_upload'] = true;
             }
+        } elseif ($selectedMediaType === 'pdf') {
+            $validationInput['media_url'] = ($item['media_type'] ?? '') === 'pdf' ? (string)$item['media_url'] : '';
+            $validationInput['_has_pdf_upload'] = $hasPdfUpload;
         } elseif ($selectedMediaType === 'youtube') {
             $validationInput['media_url'] = $youtubeUrlValue;
         }
@@ -88,6 +93,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $data['media_url'] = $newManagedImage;
                 $values['media_url'] = $newManagedImage;
             }
+        }
+        if ($hasPdfUpload && $data['media_type'] !== 'pdf') $errors['media_pdf'] = 'Select PDF Document before uploading.';
+        if (!$errors && $hasPdfUpload) {
+            try {
+                [$newManagedImage, $uploadError] = et_store_content_pdf_upload($pdfUpload);
+            } catch (Throwable $exception) {
+                $uploadError = 'Could not save the PDF.';
+            }
+            if ($uploadError !== null || $newManagedImage === null) $errors['media_pdf'] = $uploadError ?? 'Could not save the PDF.';
+            else $data['media_url'] = $values['media_url'] = $newManagedImage;
         }
         if ($data['status'] === 'published' && $data['published_at'] === null) {
             $data['published_at'] = et_utc_now();
@@ -171,11 +186,12 @@ et_admin_header($id > 0 ? 'Edit content' : 'Add content', $user, 'content', '../
         <div class="form-field full"><label for="excerpt">Short description</label><textarea id="excerpt" name="excerpt" maxlength="300" required><?= et_e($values['excerpt']) ?></textarea><?php if (isset($errors['excerpt'])): ?><span class="form-error"><?= et_e($errors['excerpt']) ?></span><?php endif; ?></div>
         <div class="form-field full"><label for="body">Full text</label><textarea class="body-editor" id="body" name="body" maxlength="20000" required><?= et_e($values['body']) ?></textarea><small>Use plain text. Line breaks are kept.</small><?php if (isset($errors['body'])): ?><span class="form-error"><?= et_e($errors['body']) ?></span><?php endif; ?></div>
     </div></section>
-    <section class="form-section media-section"><h2>Images and video</h2><p class="form-section-intro">Choose one image or video for an ElimuTaifa article. Videos play only when the reader presses Play.</p>
+    <section class="form-section media-section"><h2>Images, video and PDF</h2><p class="form-section-intro">Choose one image, PDF document or video for an ElimuTaifa article. Videos play only when the reader presses Play.</p>
         <fieldset class="media-type-picker"><legend>Media type</legend><div class="media-choice-grid">
             <label class="media-choice"><input type="radio" name="media_type" value="none"<?= $values['media_type'] === 'none' ? ' checked' : '' ?>><span class="media-choice-icon" aria-hidden="true">—</span><span><strong>No media</strong><small>Text only</small></span></label>
             <label class="media-choice"><input type="radio" name="media_type" value="image"<?= $values['media_type'] === 'image' ? ' checked' : '' ?>><span class="media-choice-icon" aria-hidden="true">▧</span><span><strong>Image</strong><small>Upload or HTTPS URL</small></span></label>
             <label class="media-choice"><input type="radio" name="media_type" value="youtube"<?= $values['media_type'] === 'youtube' ? ' checked' : '' ?>><span class="media-choice-icon media-choice-video" aria-hidden="true">▶</span><span><strong>YouTube</strong><small>One embedded video</small></span></label>
+            <label class="media-choice"><input type="radio" name="media_type" value="pdf"<?= $values['media_type'] === 'pdf' ? ' checked' : '' ?>><span class="media-choice-icon" aria-hidden="true">PDF</span><span><strong>PDF Document</strong><small>Preview and free download</small></span></label>
         </div><?php if (isset($errors['media_type'])): ?><span class="form-error"><?= et_e($errors['media_type']) ?></span><?php endif; ?></fieldset>
 
         <div class="media-panel" data-media-panel="image"<?= $values['media_type'] === 'image' ? '' : ' hidden' ?>>
@@ -191,13 +207,19 @@ et_admin_header($id > 0 ? 'Edit content' : 'Add content', $user, 'content', '../
             <?php if (($values['media_type'] ?? '') === 'image' && isset($errors['media_url'])): ?><span class="form-error"><?= et_e($errors['media_url']) ?></span><?php endif; ?>
         </div>
 
+        <div class="media-panel" data-media-panel="pdf"<?= $values['media_type'] === 'pdf' ? '' : ' hidden' ?>>
+            <div class="form-field"><label for="media_pdf">Upload PDF document</label><input id="media_pdf" name="media_pdf" type="file" accept="application/pdf,.pdf"><small>PDF, up to 10 MB. Visitors can read and download it for free after publication. The server upload limit also applies.</small><?php if (isset($errors['media_pdf']) || ($values['media_type'] === 'pdf' && isset($errors['media_url']))): ?><span class="form-error"><?= et_e($errors['media_pdf'] ?? $errors['media_url']) ?></span><?php endif; ?></div>
+            <?php if ($item && ($item['media_type'] ?? '') === 'pdf'): ?><a href="../../announcements/document.php?id=<?= (int)$id ?>&preview=1" target="_blank" rel="noopener">Open saved PDF preview ↗</a><?php endif; ?>
+            <p id="pdfFileStatus" aria-live="polite">Choose a PDF document. Existing PDF is kept unless replaced.</p>
+        </div>
+
         <div class="media-panel" data-media-panel="youtube"<?= $values['media_type'] === 'youtube' ? '' : ' hidden' ?>>
             <div class="media-panel-heading"><div><strong>YouTube video</strong><small>Paste a YouTube Watch, Share, Shorts, Live or Embed link. The admin preview does not play the video.</small></div></div>
             <div class="form-field"><label for="youtube_url">YouTube URL</label><input id="youtube_url" name="youtube_url" type="url" inputmode="url" maxlength="1000" value="<?= et_e($youtubeUrlValue) ?>" placeholder="https://www.youtube.com/watch?v=..."><?php if (($values['media_type'] ?? '') === 'youtube' && isset($errors['media_url'])): ?><span class="form-error"><?= et_e($errors['media_url']) ?></span><?php endif; ?></div>
             <div class="youtube-link-preview" id="youtubeLinkPreview" aria-live="polite"><span class="youtube-preview-visual"><img id="youtubePreviewImage" alt="" hidden><i class="youtube-preview-play" aria-hidden="true">▶</i></span><span><strong id="youtubePreviewTitle">Paste a YouTube link</strong><small id="youtubePreviewStatus">The video loads when the reader presses Play.</small></span><a id="youtubePreviewOpen" href="#" target="_blank" rel="noopener noreferrer" hidden>Open YouTube ↗</a></div>
         </div>
 
-        <div class="media-panel media-caption-panel" data-media-panel="caption"<?= in_array($values['media_type'], ['image', 'youtube'], true) ? '' : ' hidden' ?>><div class="form-field"><label for="media_caption">Media description</label><input id="media_caption" name="media_caption" maxlength="200" value="<?= et_e($values['media_caption']) ?>" placeholder="Describe the image or name the video"><small>Optional, but helps people understand the image or video.</small><?php if (isset($errors['media_caption'])): ?><span class="form-error"><?= et_e($errors['media_caption']) ?></span><?php endif; ?></div></div>
+        <div class="media-panel media-caption-panel" data-media-panel="caption"<?= in_array($values['media_type'], ['image', 'youtube', 'pdf'], true) ? '' : ' hidden' ?>><div class="form-field"><label for="media_caption">Media description</label><input id="media_caption" name="media_caption" maxlength="200" value="<?= et_e($values['media_caption']) ?>" placeholder="Describe the image or name the video"><small>Optional, but helps people understand the image or video.</small><?php if (isset($errors['media_caption'])): ?><span class="form-error"><?= et_e($errors['media_caption']) ?></span><?php endif; ?></div></div>
         <p class="media-external-note" id="mediaExternalNote" hidden>An external destination opens another website. It cannot include an image or embedded video on ElimuTaifa.</p>
     </section>
     <section class="form-section"><h2>Source and link</h2><div class="form-grid"><div class="form-field full"><label><input type="checkbox" name="source_reviewed" value="1"<?= isset($_POST['source_reviewed'])?' checked':'' ?>> I have checked this version against the source</label><small><?= !empty($monitorMeta['reviewed_at'])?'Last review: '.et_e(et_admin_datetime($monitorMeta['reviewed_at'])):'Not reviewed yet.' ?> Check again after changing the information.</small><?php if(isset($errors['source_reviewed'])): ?><span class="form-error"><?= et_e($errors['source_reviewed']) ?></span><?php endif; ?></div>

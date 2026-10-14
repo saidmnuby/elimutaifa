@@ -125,13 +125,14 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
     <link rel="stylesheet" href="../../../assets/css/style.css">
     <link rel="stylesheet" href="../../../assets/css/consent.css">
     <link rel="stylesheet" href="../../../assets/css/education.css">
-    <link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20260927.24">
-    <link rel="stylesheet" href="assets/css/results.css">
+    <link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20261012.4">
+    <link rel="stylesheet" href="assets/css/results.css?v=20261012.4">
     <script src="../../../assets/js/consent.js" defer></script>
-    <script src="../../../assets/js/secondary-schools.js?v=20260927.5" defer></script>
+    <script src="../../../assets/js/secondary-schools.js?v=20261012.4" defer></script>
     <script src="../../../assets/js/monitoring.js" defer></script>
     <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
 </head>
 <body class="education-page level-results" data-exam="psle">
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -185,7 +186,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
                         </section>
                     <?php else: ?>
                         <section class="school-search secondary-candidate-filter">
-                            <label for="school-filter">Tafuta namba ya mtahiniwa</label>
+                            <label for="school-filter">Tafuta namba</label>
                             <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika namba hapa..." aria-controls="school-result-table">
                             <p id="school-count" role="status"></p>
                         </section>
@@ -197,9 +198,9 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
                                 <?php foreach ($candidates as $candidate): ?>
                                     <?php $gradeData = psle_school_subjects($candidate['subjects']); ?>
                                     <tr data-school-search="<?= htmlspecialchars($candidate['number'], ENT_QUOTES, 'UTF-8') ?>">
-                                        <td><?= htmlspecialchars($candidate['number'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td><?= htmlspecialchars($candidate['sex'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
-                                        <td><?= htmlspecialchars($gradeData['average'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td data-label="Namba"><?= htmlspecialchars($candidate['number'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td data-label="Jinsia"><?= htmlspecialchars($candidate['sex'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
+                                        <td data-label="Wastani"><?= htmlspecialchars($gradeData['average'], ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="secondary-subjects">
                                             <?php if ($gradeData['subjects'] !== []): ?>
                                                 <?php foreach ($gradeData['subjects'] as $subject): ?>
@@ -220,7 +221,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
             </div>
         </main>
         <div data-et-placement-slot="bottom" data-et-placement-page="psle-schools" hidden></div>
-        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> Techware47</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="psle-schools" hidden></div>
+        <footer class="footer et-system-footer"><span>&copy; 2026 ElimuTaifa <b>&middot;</b> TechwareTz</span><nav aria-label="Footer links"><a href="https://whatsapp.com/channel/0029VbDeDTQAzNbpq2EF6F2l" target="_blank" rel="noopener noreferrer">WhatsApp Channel &#8599;</a><a href="../../../privacy/">Privacy Policy</a><a href="../../../privacy/#terms">Terms of Use</a></nav></footer><div class="et-school-square" data-et-placement-slot="square" data-et-placement-page="psle-schools" hidden></div>
     </div>
 </body>
 </html>
