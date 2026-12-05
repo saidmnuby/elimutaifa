@@ -4,7 +4,7 @@ a { color: inherit; }
 .public-header { position: sticky; top: 0; z-index: 20; display: flex; min-height: 70px; padding: 10px max(20px,calc((100% - 1080px)/2)); align-items: center; justify-content: space-between; border-bottom: 1px solid #dce5ed; background: rgba(255,255,255,.96); }
 .public-brand { display: flex; gap: 10px; align-items: center; color: #031b4e; font-weight: 850; text-decoration: none; }
 .public-brand img { width: 42px; height: 42px; border-radius: 50%; }
-.public-header nav { display: flex; gap: 16px; color: #52647b; font-size: 13px; font-weight: 700; }
+.public-header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; color: #52647b; font-size: 13px; font-weight: 700; }
 .public-header nav a { text-decoration: none; }
 .public-main { width: min(920px,calc(100% - 32px)); min-height: calc(100vh - 140px); margin: 0 auto; padding: 44px 0 64px; }
 .public-eyebrow { color: #058249; font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }

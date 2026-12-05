@@ -1,0 +1,6 @@
+Options -Indexes
+<IfModule mod_headers.c>
+<FilesMatch "\.(?:css|js|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2)$">
+Header set Cache-Control "public, max-age=3600, s-maxage=604800"
+</FilesMatch>
+</IfModule>

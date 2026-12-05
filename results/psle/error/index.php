@@ -18,7 +18,7 @@ require_once __DIR__ . '/header.php';
 
     <link
     rel="canonical"
-    href="https://saidmnuby.github.io/elimutaifa/results/psle/">
+    href="https://elimutaifa.co.tz/results/psle/">
 
     <meta property="og:title"
     content="Matokeo ya Darasa la Saba 2026 - NECTA">
@@ -29,9 +29,9 @@ require_once __DIR__ . '/header.php';
     <meta property="og:type" content="website">
     
     <meta property="og:url"
-    content="https://saidmnuby.github.io/elimutaifa/results/psle/">
+    content="https://elimutaifa.co.tz/results/psle/">
 
-    <meta property="og:image" content="https://saidmnuby.github.io/elimutaifa/assets/img/brand/square.jpg">
+    <meta property="og:image" content="https://elimutaifa.co.tz/assets/img/brand/square.jpg">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

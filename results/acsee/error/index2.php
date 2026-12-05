@@ -8,7 +8,7 @@ require_once __DIR__ . '/header.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
-    <link rel="canonical" href="https://saidmnuby.github.io/elimutaifa/results/acsee/">
+    <link rel="canonical" href="https://elimutaifa.co.tz/results/acsee/">
     <title>Matokeo ya Form Six (ACSEE) - NECTA | ElimuTaifa</title>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -127,7 +127,7 @@ require_once __DIR__ . '/header.php';
         <div class="dividexp">
             <div class="input-with-icon">
                 <i class="fa-regular fa-user"></i>
-                <input type="text" class="form-input" id="candidate" name="candidate" placeholder="Andika index number ya mtihani hapa..." maxlength="14" required>
+                <input type="text" class="form-input" id="candidate" name="candidate" placeholder="Andika hapa.." maxlength="14" required>
             </div>
             <div class="example-hint">Mfano: <span>PS170604-0001</span> Au <span>S3743/0037</span> Au <span>P3743/0037</span></div>
         </div>

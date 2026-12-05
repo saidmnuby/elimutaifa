@@ -1,0 +1,35 @@
+/* Index results only: full-width content and tables that fit the viewport. */
+.education-page.candidate-results .grid-layout{display:block;min-width:0}
+.education-page.candidate-results .content-container{width:100%;max-width:1000px;min-width:0}
+.education-page.candidate-results .right-column{position:static;inset:auto;width:100%;min-width:0;max-width:100%}
+.education-page.candidate-results .right-column>.card{margin:0;min-width:0;max-width:100%;box-sizing:border-box}
+.education-page.candidate-results .candidate-result-heading{padding:18px;border:1px solid #d8e5f6;border-radius:12px;background:#f2f7fd}
+.education-page.candidate-results .candidate-result-heading #rh2{margin:0 0 10px;padding:0;border:0;background:transparent;font-size:20px;line-height:1.45}
+.education-page.candidate-results .candidate-result-heading .rh3{margin:8px 0 0;font-size:17px;line-height:1.6}
+.education-page.candidate-results :is(#rh2,.rh3){overflow-wrap:anywhere;word-break:normal}
+.education-page.candidate-results .card-one{min-width:0;max-width:100%;overflow:visible}
+.education-page.candidate-results .card-one table{width:100%;min-width:0;table-layout:fixed}
+.education-page.candidate-results .card-one :is(th,td){overflow-wrap:anywhere;white-space:normal;word-break:normal}
+.education-page.candidate-results .card-one table.left th:nth-child(1){width:42%}
+.education-page.candidate-results .card-one table.left th:nth-child(2){width:18%}
+.education-page.candidate-results .card-one table.left th:nth-child(3){width:40%}
+.education-page.candidate-results .right-column a[target="_blank"]{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .education-page.candidate-results .content-container{padding:12px}
+ .education-page.candidate-results .right-column>.card{padding:14px;border-radius:12px}
+ .education-page.candidate-results .candidate-result-heading{padding:14px}
+ .education-page.candidate-results .candidate-result-heading #rh2{font-size:17px}
+ .education-page.candidate-results .candidate-result-heading .rh3{font-size:15px}
+ .education-page.candidate-results .card-one :is(th,td){padding:10px 8px;font-size:12px}
+ .education-page.candidate-results .card-one table.center,
+ .education-page.candidate-results .card-one table.center tbody{display:block;width:100%}
+ .education-page.candidate-results .card-one table.center tr:first-child{display:none}
+ .education-page.candidate-results .card-one table.center tr:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+ .education-page.candidate-results .card-one table.center td{display:block;min-width:0;padding:0;border:0;text-align:left}
+ .education-page.candidate-results .card-one table.center td[data-label]::before{content:attr(data-label);display:block;color:#617087;font-size:11px;font-weight:500;margin-bottom:4px}
+ .education-page.candidate-results .card-one table.center td[data-label="Namba ya mtihani"]{grid-column:1;grid-row:1}
+ .education-page.candidate-results .card-one table.center td[data-label="Jinsia"]{grid-column:2;grid-row:1}
+ .education-page.candidate-results .card-one table.center td[data-label="Division"]{grid-column:1;grid-row:2}
+ .education-page.candidate-results .card-one table.center td[data-label="Aggregate"]{grid-column:2;grid-row:2}
+ .education-page.candidate-results .card-one table.center td[data-label="PREM NO"]{grid-column:1/-1;grid-row:2}
+}

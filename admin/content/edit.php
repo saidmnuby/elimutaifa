@@ -242,5 +242,5 @@ et_admin_header($id > 0 ? 'Edit content' : 'Add content', $user, 'content', '../
     <div><strong>Danger zone</strong><small>This content is archived and can be permanently deleted.</small></div><button class="admin-button danger small" type="submit">Delete</button>
 </form>
 <?php endif; ?>
-<script src="../assets/unsaved-guard.js?v=20261005.1" defer></script>
+<script src="../assets/unsaved-guard.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
 <?php et_admin_footer(); ?>

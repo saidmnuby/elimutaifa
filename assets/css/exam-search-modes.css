@@ -4,7 +4,7 @@
 .exam-search-modes button:focus-visible{outline:3px solid #0a7f49;outline-offset:2px}
 .education-page .exam-search-panel[hidden]{display:none!important}
 .education-page.level-landing .et-result-context-column .intro-card{min-height:0;padding:18px;gap:10px}
-.education-page .exam-search-description{margin:22px 0 0;color:#617087;font-size:14px;line-height:1.7}
+.education-page .exam-search-description{margin:22px 0 0;padding:16px 18px;color:#617087;font-size:14px;line-height:1.7;background:#fff;border:1px solid #dce5ee;border-radius:12px;box-shadow:0 2px 6px rgba(3,27,78,.04)}
 .education-page #exam-index-panel .form-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 6px}
 .education-page #exam-index-panel .form-label small{font-size:12px;font-weight:400;color:#617087}
 .education-page #exam-index-panel input.form-input{width:100%;box-sizing:border-box;padding:11px 12px}

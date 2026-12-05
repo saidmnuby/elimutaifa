@@ -30,7 +30,7 @@
     <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
     <link rel="stylesheet" href="../../../assets/css/secondary-schools.css?v=20261012.4">
-    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261015.2" defer></script>
 </head>
 <body class="education-page level-schools" data-exam="sfna">
 
@@ -146,7 +146,7 @@
                         <label id="school-search-label" for="schoolSearch">Tafuta shule</label>
                         <div class="school-search-control">
                             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input id="schoolSearch" class="form-input" type="search" placeholder="Anza kuandika jina la shule..." autocomplete="off" spellcheck="false" aria-controls="schoolList" aria-describedby="schoolSearchSummary">
+                            <input id="schoolSearch" class="form-input" type="search" placeholder="Andika hapa.." autocomplete="off" spellcheck="false" aria-controls="schoolList" aria-describedby="schoolSearchSummary">
                         </div>
                         <p class="school-search-summary" id="schoolSearchSummary" aria-live="polite"></p>
                     </section>

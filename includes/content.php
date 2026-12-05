@@ -378,19 +378,19 @@ function et_build_sitemap_xml(PDO $database, string $lastModifiedDate = ''): str
 {
     $lastModifiedDate = $lastModifiedDate !== '' ? $lastModifiedDate : gmdate('Y-m-d');
     $urls = [
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/results/acsee/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/results/csee/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/results/ftna/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/results/psle/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/results/sfna/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/about/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/contact/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/contribution/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/privacy/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/announcements/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/selection/form-one/', 'lastmod' => $lastModifiedDate],
-        ['url' => 'https://saidmnuby.github.io/elimutaifa/selection/form-five/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/results/acsee/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/results/csee/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/results/ftna/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/results/psle/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/results/sfna/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/about/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/contact/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/contribution/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/privacy/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/announcements/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/selection/form-one/', 'lastmod' => $lastModifiedDate],
+        ['url' => 'https://elimutaifa.co.tz/selection/form-five/', 'lastmod' => $lastModifiedDate],
     ];
 
     $statement = $database->prepare(<<<'SQL'

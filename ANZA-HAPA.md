@@ -1,0 +1,1 @@
+Backup announcements/index.php na style.css. Extract ZIP ndani ya public_html. Header: Matokeo, Selections, Privacy, Msaada. Refresh baada ya update. Hakuna database au cron mpya.

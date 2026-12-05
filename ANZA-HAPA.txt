@@ -1,0 +1,6 @@
+Upload ZIP ndani ya public_html, kisha Extract humo humo ndani ya public_html.
+Usi-extract ndani ya Home. ZIP haina folder la public_html.
+Backup faili zinazobadilishwa kabla ya Extract.
+Baada ya Extract, browser mpya itaomba school-mobile-layout.js?v=20261015.2.
+Fungua page kwenye private/incognito kwenye simu, bonyeza search, andika na ufute maandishi. Keyboard inapaswa kubaki wazi. Jaribu results na selections.
+Hakuna database, password au cron inayobadilishwa.

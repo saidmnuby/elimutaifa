@@ -6,7 +6,7 @@
     let googleLoader=null, autoStarted=false;
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = new URL('assets/css/placements.css?v=20261006.1', base).href;
+    stylesheet.href = new URL('assets/css/placements.css?v=elimutaifa-routeafrica-20261010-145423-b9f40f', base).href;
     document.head.appendChild(stylesheet);
 
     function safeUrl(value, image) {

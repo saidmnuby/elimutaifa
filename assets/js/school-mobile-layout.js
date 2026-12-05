@@ -14,10 +14,16 @@ document.addEventListener('DOMContentLoaded', function () {
             const active = mobile.matches;
             page.classList.toggle('secondary-mobile-screen', active);
             if (!active) {
-                marker.after(filterPanel);
+                if (filterPanel.classList.contains('secondary-mobile-search')) {
+                    marker.after(filterPanel);
+                    filterPanel.classList.remove('secondary-mobile-search');
+                    filterPanel.style.removeProperty('bottom');
+                }
                 return;
             }
-            document.body.appendChild(filterPanel);
+            // Reparent only when entering mobile: moving a focused input during
+            // visualViewport resize can dismiss the phone's keyboard.
+            if (filterPanel.parentNode !== document.body) document.body.appendChild(filterPanel);
             filterPanel.classList.add('secondary-mobile-search');
             const viewport = window.visualViewport;
             const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;

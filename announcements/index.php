@@ -13,7 +13,8 @@ $siteHome = ($basePath === '' ? '' : $basePath) . '/';
 $announcementHome = ($basePath === '' ? '' : $basePath) . '/announcements/';
 $database = et_db();
 $contentMonitorMeta=et_content_monitor_meta($database);
-$slug = et_slugify((string) ($_GET['slug'] ?? ''));
+$isShareLink = isset($_GET['share']) && trim((string) $_GET['share']) !== '';
+$slug = et_slugify((string) ($_GET['share'] ?? $_GET['slug'] ?? ''));
 $item = null;
 $isDetail = $slug !== '';
 if ($isDetail) {
@@ -26,7 +27,7 @@ LIMIT 1
 SQL);
     $statement->execute(['slug' => $slug, 'now' => et_utc_now(), 'expires_now' => et_utc_now()]);
     $item = $statement->fetch();
-    if ($item) {
+    if ($item && !$isShareLink) {
         header('Location: ' . $announcementHome . '#announcement-' . rawurlencode((string) $item['slug']), true, 301);
         exit;
     } else {
@@ -38,7 +39,7 @@ et_record_page_view($_SERVER['REQUEST_URI'] ?? '/announcements/');
 $items = $isDetail ? [] : et_public_content($database, 100);
 $title = $item ? $item['title'] . ' | ElimuTaifa' : ($isDetail ? 'Taarifa haijapatikana | ElimuTaifa' : 'Matangazo na Taarifa za Elimu Tanzania | ElimuTaifa');
 $description = $item ? mb_substr((string) $item['excerpt'], 0, 160) : 'Soma matangazo, habari, matokeo, selection na admission mpya za elimu Tanzania kupitia ElimuTaifa.';
-$canonical = $item ? 'https://saidmnuby.github.io/elimutaifa/announcements/' . rawurlencode((string) $item['slug']) . '/' : 'https://saidmnuby.github.io/elimutaifa/announcements/';
+$canonical = $item ? ($isShareLink ? 'https://elimutaifa.co.tz/announcements/?share=' . rawurlencode((string) $item['slug']) : 'https://elimutaifa.co.tz/announcements/' . rawurlencode((string) $item['slug']) . '/') : 'https://elimutaifa.co.tz/announcements/';
 $imageUrl = $item ? et_content_image_url($item, $basePath) : '';
 $youtubeId = $item ? et_content_youtube_id($item) : null;
 $hasYoutube = $youtubeId !== null;
@@ -47,27 +48,48 @@ foreach ($items as $contentItem) {
 }
 $audienceLabels = ['all'=>'Everyone','students'=>'Students','parents'=>'Parents','teachers'=>'Teachers','schools'=>'Schools','organizations'=>'Organisations'];
 $youtubeCoverUrl = et_youtube_thumbnail_url($youtubeId);
-$socialImage = $imageUrl !== '' ? $imageUrl : ($youtubeCoverUrl !== '' ? $youtubeCoverUrl : 'https://saidmnuby.github.io/elimutaifa/assets/img/brand/rectangle.jpg');
+$socialImage = $imageUrl !== '' ? $imageUrl : ($youtubeCoverUrl !== '' ? $youtubeCoverUrl : 'https://elimutaifa.co.tz/assets/img/brand/nourl.jpg');
+
+
 ?>
+
 <!doctype html>
 <html lang="sw">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1123533395175866"
+     crossorigin="anonymous"></script>
+     
+    
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></title>
+    
     <meta name="description" content="<?= htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    
     <meta name="robots" content="<?= $item || !$isDetail ? 'index, follow, max-image-preview:large' : 'noindex, follow' ?>">
     <link rel="canonical" href="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>">
-    <meta property="og:type" content="<?= $item ? 'article' : 'website' ?>"><meta property="og:locale" content="sw_TZ"><meta property="og:site_name" content="ElimuTaifa">
-    <meta property="og:title" content="<?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><meta property="og:description" content="<?= htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><meta property="og:url" content="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>"><meta property="og:image" content="<?= htmlspecialchars($socialImage, ENT_QUOTES, 'UTF-8') ?>">
-    <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><meta name="twitter:description" content="<?= htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><meta name="twitter:image" content="<?= htmlspecialchars($socialImage, ENT_QUOTES, 'UTF-8') ?>">
-    <link rel="icon" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/assets/img/brand/favicon32px.ico"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="<?= htmlspecialchars($announcementHome, ENT_QUOTES, 'UTF-8') ?>style.css?v=pdf20261008.9">
+    
+    <meta property="og:type" content="<?= $item ? 'article' : 'website' ?>">
+    <meta property="og:locale" content="sw_TZ">
+    <meta property="og:site_name" content="ElimuTaifa">
+    
+    <meta property="og:title" content="<?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($socialImage, ENT_QUOTES, 'UTF-8') ?>">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($socialImage, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="icon" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/assets/img/brand/favicon32px.ico"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="<?= htmlspecialchars($announcementHome, ENT_QUOTES, 'UTF-8') ?>style.css?v=20261015.1">
     <?php if ($hasYoutube): ?><script src="<?= htmlspecialchars($announcementHome, ENT_QUOTES, 'UTF-8') ?>media.js?v=20261005.11" defer></script><?php endif; ?>
-    <?php if ($item): ?><script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$item['title'],'description'=>$item['excerpt'],'datePublished'=>str_replace(' ','T',$item['published_at']).'Z','dateModified'=>str_replace(' ','T',$item['updated_at']).'Z','mainEntityOfPage'=>$canonical,'publisher'=>['@type'=>'Organization','name'=>'ElimuTaifa','url'=>'https://saidmnuby.github.io/elimutaifa/']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
+    <?php if ($item): ?><script type="application/ld+json"><?= json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$item['title'],'description'=>$item['excerpt'],'datePublished'=>str_replace(' ','T',$item['published_at']).'Z','dateModified'=>str_replace(' ','T',$item['updated_at']).'Z','mainEntityOfPage'=>$canonical,'publisher'=>['@type'=>'Organization','name'=>'ElimuTaifa','url'=>'https://elimutaifa.co.tz/']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
     <script src="../assets/js/placements.js?v=20261005.45" defer></script>
 <script src="browse.js?v=20261005.11" defer></script><link rel="stylesheet" href="<?= htmlspecialchars($basePath,ENT_QUOTES,'UTF-8') ?>/assets/css/whatsapp-links.css?v=20261004.6"><link rel="stylesheet" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/assets/css/footer.css?v=20261005.2">
 </head>
 <body>
-<header class="public-header"><a class="public-brand" href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>"><img src="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/assets/img/brand/circle_logo.png" alt=""><span>ElimuTaifa</span></a><nav><a href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>#exam-levels">Matokeo</a><a href="<?= htmlspecialchars($announcementHome, ENT_QUOTES, 'UTF-8') ?>">Matangazo</a><a href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/contact/">Msaada</a></nav></header>
+<header class="public-header"><a class="public-brand" href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>"><img src="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/assets/img/brand/circle_logo.png" alt=""><span>ElimuTaifa</span></a><nav aria-label="Main navigation"><a href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>">Home</a><a href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>#exam-levels">Matokeo</a><a href="<?= htmlspecialchars($siteHome, ENT_QUOTES, 'UTF-8') ?>#selections">Selections</a><a href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/privacy/">Privacy</a></nav></header>
         <div data-et-placement-slot="top" data-et-placement-page="announcements" hidden></div>
 <div class="announcement-ad-layout"><aside class="announcement-ad-rail" data-et-placement-slot="left" data-et-placement-page="announcements" aria-label="Advertisement" hidden></aside><main class="public-main">
 <?php if ($item): ?>

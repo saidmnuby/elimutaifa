@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
     sync();
 });
 </script>
-<script type="application/json" id="placementTargetCoverage"><?= json_encode(et_placement_target_coverage(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script type="application/json" id="placementReservedPages"><?= json_encode(et_ad_reserved_pages($database,$id),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script src="../assets/placement-targets.js?v=20261005.8" defer></script>
-<script src="../assets/article-search.js?v=20261005.1" defer></script>
-<script src="../assets/unsaved-guard.js?v=20261005.1" defer></script>
+<script type="application/json" id="placementTargetCoverage"><?= json_encode(et_placement_target_coverage(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script type="application/json" id="placementReservedPages"><?= json_encode(et_ad_reserved_pages($database,$id),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script src="../assets/placement-targets.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
+<script src="../assets/article-search.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
+<script src="../assets/unsaved-guard.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
 <?php et_admin_footer(); ?>

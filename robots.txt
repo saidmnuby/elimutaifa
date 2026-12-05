@@ -15,4 +15,4 @@ Disallow: /elimutaifa/includes/
 Disallow: /elimutaifa/scripts/
 Disallow: /elimutaifa/tests/
 
-Sitemap: https://saidmnuby.github.io/elimutaifa/sitemap.xml
+Sitemap: https://elimutaifa.co.tz/sitemap.xml

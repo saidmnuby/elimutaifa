@@ -15,7 +15,7 @@ $query=$database->prepare('SELECT * FROM placement_items'.$where.' ORDER BY upda
 $query->execute($params); $items=$query->fetchAll();
 et_admin_header('Sponsors & Ads',$user,'placements','../');
 ?>
-<link rel="stylesheet" href="../assets/sponsors.css?v=20261004.1">
+<link rel="stylesheet" href="../assets/sponsors.css?v=elimutaifa-routeafrica-20261010-145423-b9f40f">
 <?php $adUnits=et_ad_units($database); $publishedDirect=(int)$database->query("SELECT COUNT(*) FROM placement_items WHERE status='published'")->fetchColumn(); ?>
 <div class="sponsor-overview"><div>Direct placements<strong><?= $total ?></strong><small>Current list filter</small></div><div>Published direct placements<strong><?= $publishedDirect ?></strong><small>Follows schedule and page targeting</small></div><div>Network ad units<strong><?= count($adUnits) ?></strong><small><a href="networks.php">Manage AdSense / Adsterra</a></small></div></div>
 <div class="admin-page-heading"><p>Manage direct sponsors and platform announcements. Choose where and when they appear. Records: <?= $total ?>.</p><div><a class="admin-button secondary" href="networks.php">Network ads & monitoring</a> <a class="admin-button" href="edit.php">+ Direct placement</a></div></div>

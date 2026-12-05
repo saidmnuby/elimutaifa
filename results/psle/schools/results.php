@@ -132,7 +132,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
     <script src="../../../assets/js/monitoring.js" defer></script>
     <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
-    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261015.2" defer></script>
 </head>
 <body class="education-page level-results" data-exam="psle">
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -187,7 +187,7 @@ $escapedSchoolName = htmlspecialchars($schoolName, ENT_QUOTES | ENT_SUBSTITUTE, 
                     <?php else: ?>
                         <section class="school-search secondary-candidate-filter">
                             <label for="school-filter">Tafuta namba</label>
-                            <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika namba hapa..." aria-controls="school-result-table">
+                            <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika hapa.." aria-controls="school-result-table">
                             <p id="school-count" role="status"></p>
                         </section>
                         <section class="card secondary-school-list" tabindex="0" aria-label="Matokeo ya shule">

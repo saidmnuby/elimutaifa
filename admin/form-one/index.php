@@ -283,5 +283,5 @@ et_admin_header('Result Pages · '.$cycleTitle,$user,'sources');
     </table>
 </div>
 
-<script src="assets/form-one-cycles.js?v=20260916.3"></script>
+<script src="assets/form-one-cycles.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f"></script>
 <?php et_admin_footer(); ?>

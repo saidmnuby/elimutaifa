@@ -10,7 +10,7 @@ $units=et_ad_units($db); $id=(string)($_GET['id'] ?? '');
 $stats=et_ad_stats($db);
 et_admin_header('Sponsors & Ads',$user,'placements','../');
 ?>
-<link rel="stylesheet" href="../assets/sponsors.css?v=20261004.2">
+<link rel="stylesheet" href="../assets/sponsors.css?v=elimutaifa-routeafrica-20261010-145423-b9f40f">
 <div class="admin-page-heading"><p>Manage approved network ad units without editing public page code.</p><div><a class="admin-button secondary" href="./">Direct sponsors</a> <?php if($main): ?><a class="admin-button" href="network-edit.php">+ Add network ad unit</a><?php endif; ?></div></div>
 <div class="sponsor-overview"><div>Configured ad units<strong><?= count($units) ?></strong><small>AdSense and Adsterra</small></div><div>Published units<strong><?= count(array_filter($units,static fn($unit)=>$unit['status']==='published')) ?></strong><small>Delivery also follows targeting and schedule</small></div><div>Script failures · 7 days<strong><?= array_sum(array_map(static fn($s)=>(int)($s['failed'] ?? 0),$stats)) ?></strong><small>Local signals, not provider reports</small></div></div>
 <div class="admin-alert">Local metrics show placement delivery and script health. Provider impressions, clicks and earnings are available in <a href="https://www.google.com/adsense/" target="_blank" rel="noopener">AdSense</a> or <a href="https://publishers.adsterra.com/" target="_blank" rel="noopener">Adsterra</a>. Provider report APIs are not connected.</div>

@@ -34,7 +34,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
 }
 et_admin_header($id?'Edit network ad unit':'Add network ad unit',$user,'placements','../');
 ?>
-<link rel="stylesheet" href="../assets/sponsors.css?v=20261005.24">
+<link rel="stylesheet" href="../assets/sponsors.css?v=elimutaifa-routeafrica-20261010-145423-b9f40f">
 <div class="admin-page-heading"><p>Set up your provider and choose where ads can appear.</p><a class="admin-button secondary" href="networks.php">Back to network ads</a></div>
 <?php if($error): ?><div class="admin-alert error"><?= et_e($error) ?></div><?php endif; ?>
 
@@ -54,6 +54,6 @@ et_admin_header($id?'Edit network ad unit':'Add network ad unit',$user,'placemen
 <div class="form-field full sponsor-approval"><label class="sponsor-approval-choice" for="adConsentReady"><input id="adConsentReady" type="checkbox" name="consent_ready" aria-describedby="adConsentHelp"<?= !empty($values['consent_ready'])?' checked':'' ?>><span><strong>Ready to publish ads</strong><span>My provider has approved this site and ad unit. I have completed the required privacy and consent setup.</span></span></label><small id="adConsentHelp">Check this only when setup is complete. You can save a draft without checking it. This does not verify approval with your provider.</small></div>
 </div><button class="admin-button" type="submit">Save ad unit</button> <a class="admin-button secondary" href="networks.php">Cancel</a></section></form>
 <script>document.addEventListener('DOMContentLoaded',function(){const select=document.getElementById('adProvider');function update(){document.querySelectorAll('[data-provider]').forEach(function(field){field.hidden=field.dataset.provider==='google' ? !['adsense','adsense_auto'].includes(select.value) : field.dataset.provider!==select.value;field.querySelectorAll('input').forEach(function(input){input.disabled=field.hidden;});});document.querySelectorAll('[data-display-only]').forEach(function(field){field.hidden=select.value==='adsense_auto';field.querySelectorAll('input,select').forEach(function(input){input.disabled=field.hidden;});});document.getElementById('autoAdsHelp').hidden=select.value!=='adsense_auto';document.dispatchEvent(new Event('placement-provider-change'));}select.addEventListener('change',update);update();});</script>
-<script type="application/json" id="placementTargetCoverage"><?= json_encode(et_placement_target_coverage(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script type="application/json" id="placementReservedPages"><?= json_encode(et_ad_reserved_pages($db,0,$id),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script src="../assets/placement-targets.js?v=20261005.7" defer></script>
-<script src="../assets/unsaved-guard.js?v=20261005.1" defer></script>
+<script type="application/json" id="placementTargetCoverage"><?= json_encode(et_placement_target_coverage(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script type="application/json" id="placementReservedPages"><?= json_encode(et_ad_reserved_pages($db,0,$id),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script><script src="../assets/placement-targets.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
+<script src="../assets/unsaved-guard.js?v=elimutaifa-routeafrica-20261010-145423-b9f40f" defer></script>
 <?php et_admin_footer(); ?>

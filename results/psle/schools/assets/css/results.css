@@ -18,5 +18,5 @@
 @media(max-width:700px){
 .psle-school-results .secondary-school-list tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 .psle-school-results .secondary-school-list tbody td:first-child{grid-column:1/-1}
-.psle-school-results .secondary-school-list tbody td.secondary-subjects{grid-column:1/-1;grid-row:auto}
+.psle-school-results .secondary-school-list tbody td.secondary-subjects{padding-top:5px;grid-column:1/-1;grid-row:auto}
 }

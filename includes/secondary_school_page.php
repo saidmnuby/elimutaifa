@@ -77,7 +77,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
 <script src="../../../assets/js/monitoring.js" defer></script>
 <script src="../../../assets/js/placements.js?v=20261005.45" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
-    <script src="../../../assets/js/school-mobile-layout.js?v=20261012.4" defer></script>
+    <script src="../../../assets/js/school-mobile-layout.js?v=20261015.2" defer></script>
 </head>
 <body class="education-page level-results" data-exam="<?= ss_e($level) ?>"<?php if (in_array($level, ['acsee', 'csee', 'ftna'], true) && $selected): ?> data-recent-school-code="<?= ss_e($schoolCode) ?>" data-recent-school-name="<?= ss_e($selected['name']) ?>" data-recent-school-year="<?= (int) $year ?>"<?php endif; ?>>
 <div class="alert-box"><div id="alert-message" class="in-alert"></div></div>
@@ -130,7 +130,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
         <?php elseif ($selected): ?>
             <section class="school-search secondary-candidate-filter">
                 <label for="school-filter">Tafuta namba</label>
-                <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika namba hapaâ€¦" aria-controls="school-result-table">
+                <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika hapa.." aria-controls="school-result-table">
                 <p id="school-count" role="status"></p>
             </section>
             <section class="card secondary-school-list" tabindex="0" aria-label="Matokeo ya shule">
@@ -144,7 +144,7 @@ $sourceLabel = str_contains($source, 'maktaba.tetea.org') ? 'Maktaba ya TETEA â†
                 <div class="secondary-list-heading"><h2>Andika jina la shule</h2><span>Angalau herufi 2</span></div>
                 <div class="secondary-directory-filter">
                     <label class="secondary-directory-label" for="school-filter">Tafuta shule</label>
-                    <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika hapa..." data-level="<?= ss_e($level) ?>" data-year="<?= (int) $year ?>" aria-controls="school-directory-results">
+                    <input class="form-input" id="school-filter" type="search" autocomplete="off" placeholder="Andika hapa.." data-level="<?= ss_e($level) ?>" data-year="<?= (int) $year ?>" aria-controls="school-directory-results">
                     <p id="school-count" role="status">Andika herufi 2 au zaidi.</p>
                 </div>
                 <div id="school-directory-results" class="secondary-school-matches" aria-live="polite"></div>

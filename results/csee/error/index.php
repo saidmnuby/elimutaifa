@@ -20,7 +20,7 @@ require_once __DIR__ . '/header.php';
 
     <link
     rel="canonical"
-    href="https://saidmnuby.github.io/elimutaifa/results/csee/">
+    href="https://elimutaifa.co.tz/results/csee/">
 
     <meta property="og:title"
     content="Matokeo ya Form Four 2026 - NECTA">
@@ -31,9 +31,9 @@ require_once __DIR__ . '/header.php';
     <meta property="og:type" content="website">
     
     <meta property="og:url"
-    content="https://saidmnuby.github.io/elimutaifa/results/csee/">
+    content="https://elimutaifa.co.tz/results/csee/">
 
-    <meta property="og:image" content="https://saidmnuby.github.io/elimutaifa/assets/img/brand/square.jpg">
+    <meta property="og:image" content="https://elimutaifa.co.tz/assets/img/brand/square.jpg">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

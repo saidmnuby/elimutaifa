@@ -36,8 +36,9 @@
 <link rel="stylesheet" href="../../../assets/css/secondary-school-loading.css?v=20261004.1">
 <script src="../../../assets/js/secondary-school-loading.js?v=20261004.1" defer></script>
 <link rel="stylesheet" href="../../../assets/css/footer.css?v=20261005.2">
+<link rel="stylesheet" href="../../../assets/css/candidate-results.css?v=20261015.2">
 </head>
-<body class="education-page level-results" data-exam="psle">
+<body class="education-page level-results candidate-results" data-exam="psle">
     
 
     <!-- Custom Dynamic Alert Container -->
@@ -128,20 +129,7 @@
             <div class="grid-layout">
                 
                 <!-- Secondary Info Section -->
-                <div class="et-result-context-column"><section class="intro-card">
-                    <div class="badge-fast">
-                        <i class="fa-solid fa-bolt"></i> 
-                        <span>PSLE Examination Results</span>
-                    </div>
-                    <h1 class="intro-title">Matokeo ya Darasa la Saba <?php echo htmlspecialchars($examYear);?> (PSLE)</h1>
-                    <section class="seo-content">
-                        <p>Angalia matokeo ya mtihani wa kumaliza elimu ya msingi
-                            (PSLE) kwa mwaka <?php echo htmlspecialchars($examYear);?>. Unaweza kutafuta matokeo kwa
-                            kutumia namba ya mtihani au kuchagua shule, mkoa na
-                            wilaya.
-                        </p>
-                    </section>
-                </section></div>
+                
 
                 
 
@@ -149,9 +137,9 @@
                 <!-- Right Column Forms -->
                 <div class="right-column">
                     <div class="card">
-                    <h2 id="rh2">EXAMINATION RESULTS PSLE<?php echo htmlspecialchars($examYear);?></h2>
+                    <header class="candidate-result-heading"><h2 id="rh2">EXAMINATION RESULTS PSLE<?php echo htmlspecialchars($examYear);?></h2>
                     <h3 class="rh3"><?php echo htmlspecialchars($text);?></h3>
-                    <h3 class="rh3" >CANDIDATE INDEX:<span style="text-decoration: underline;"><?php echo htmlspecialchars($candidate); ?>-<?php echo htmlspecialchars($examYear);?></span></h3>
+                    <h3 class="rh3" >CANDIDATE INDEX:<span style="text-decoration: underline;"><?php echo htmlspecialchars($candidate); ?>-<?php echo htmlspecialchars($examYear);?></span></h3></header>
                     <div class="card-one">
                         <?php if ($examYear <= '2020') { ?>
                             
@@ -164,9 +152,9 @@
                             </tr>
                                 
                             <tr style="background-color: transparent;">
-                                <td><?php echo htmlspecialchars($candidate); ?></td>
-                                <td><?php echo htmlspecialchars($prem_no); ?></td>
-                                <td><?php echo htmlspecialchars($sex); ?></td>
+                                <td data-label="Namba ya mtihani"><?php echo htmlspecialchars($candidate); ?></td>
+                                <td data-label="PREM NO"><?php echo htmlspecialchars($prem_no); ?></td>
+                                <td data-label="Jinsia"><?php echo htmlspecialchars($sex); ?></td>
                                
                             </tr>
                         <?php }else{?>
@@ -180,9 +168,9 @@
                             </tr>
                                 
                             <tr style="background-color: transparent;">
-                                <td><?php echo htmlspecialchars($candidate); ?></td>
-                                <td><?php echo htmlspecialchars($prem_no); ?></td>
-                                <td><?php echo htmlspecialchars($sex); ?></td>
+                                <td data-label="Namba ya mtihani"><?php echo htmlspecialchars($candidate); ?></td>
+                                <td data-label="PREM NO"><?php echo htmlspecialchars($prem_no); ?></td>
+                                <td data-label="Jinsia"><?php echo htmlspecialchars($sex); ?></td>
                                
                             </tr>
 
